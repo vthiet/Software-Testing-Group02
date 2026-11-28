@@ -1,4 +1,4 @@
-import {
+﻿import {
     test,
     expect,
     BASE,
@@ -109,19 +109,19 @@ test.setTimeout(18e4);
 
 test.describe("SEARCH & FILTERS — 29 TEST CASES", () => {
     test.describe("Search - Tìm kiếm từ khóa", () => {
-        test('Search_Exact_01 - Tìm đúng tên đầy đủ "Bib shorts"', async ({ page: page }) => {
+        test("SEARCH_FLTR_Search_01 - Tìm đúng tên đầy đủ Shorts (Bib shorts)", async ({ page: page }) => {
             await openHome(page); const box = searchBox(page); await box.click(); await box.fill("Bib shorts"); await expect(box).toHaveValue("Bib shorts");
             await pressEnterAndWait(page, box); const url = new URL(page.url()); if (/\/catalogsearch\/result\/?$/i.test(url.pathname)) {
                 expect(url.searchParams.get("q")).toBe("Bib shorts"); await clickProductAndCheck(page, /bib shorts/i);
             } else {
                 expect(url.pathname).toMatch(/\/bib-shorts\/?$/i); await expect(page.locator(PRODUCT_TITLE).first()).toHaveText(/Bib shorts/i);
             }
-        }); test('Search_Partial_02 - Tìm theo từ khóa một phần "Shirt"', async ({ page: page }) => {
+        }); test("SEARCH_FLTR_Search_02 - Tìm theo từ khóa một phần (Shirt)", async ({ page: page }) => {
             await openHome(page); const box = await typeSearch(page, "Shirt"); await expect(box).toHaveValue("Shirt"); const response = await pressEnterAndWait(page, box);
             expect(response.status()).toBe(200); const products = await getProducts(page); expect(products.length).toBeGreaterThan(0);
             expect(products.some(p => /shirt/i.test(p.name))).toBeTruthy(); await clickProductAndCheck(page, /shirt/i);
         });
-        test('Search_Trim_03 - Tìm được kết quả dù có khoảng trắng thừa "   Jacket    "', async ({ page: page }) => {
+        test("SEARCH_FLTR_Search_03 - Tìm được kết quả dù có khoảng trắng thừa (Jacket)", async ({ page: page }) => {
             await openHome(page); const box = await typeSearch(page, "   Jacket    "); await pressEnterAndWait(page, box); const q = new URL(page.url()).searchParams.get("q");
             expect(norm(q), "Từ khóa tìm kiếm phải được chuẩn hóa thành Jacket").toBe("jacket"); const products = await getProducts(page); expect(products.length).toBeGreaterThan(0);
             await clickProductAndCheck(page, /jacket/i);
@@ -148,7 +148,7 @@ test.describe("SEARCH & FILTERS — 29 TEST CASES", () => {
             } else {
                 await expect(page.getByText(/returned no results|no results/i).first()).toBeVisible();
             }
-        }); test('Search_NoResult_06 - Từ khóa không tồn tại "xyznotfound999"', async ({ page: page }) => {
+        }); test("SEARCH_FLTR_Search_05 - Tìm kiếm từ khóa không tồn tại (xyznotfound999)", async ({ page: page }) => {
             await openHome(page); const response = await searchFor(page, "xyznotfound999"); expect(response.status()).toBe(200);
             await expect(page.getByText(/search returns no results|no results/i).first()).toBeVisible(); expect((await getProducts(page)).length).toBe(0);
             await expect(page.locator("header").first()).toBeAttached(); await expect(page.locator("footer").first()).toBeAttached(); await expect(searchBox(page)).toBeVisible();
@@ -215,7 +215,7 @@ test.describe("SEARCH & FILTERS — 29 TEST CASES", () => {
             await clickProductAndCheck(page);
         });
     }); test.describe("Combine, URL State, Pagination, UI", () => {
-        test('Search_Combine_01 - Kết hợp tìm "Jacket" + lọc Fashion + sắp xếp giá tăng', async ({ page: page }) => {
+        test("SEARCH_FLTR_Combine_01 - Kiểm tra kết hợp tìm kiếm, lọc và sắp xếp cùng lúc", async ({ page: page }) => {
             await openHome(page); await searchFor(page, "Jacket"); await clickSidebar(page, "Fashion"); await chooseSort(page, "Price"); await setSortDirection(page, "asc");
             const products = await getProducts(page); expect(products.length).toBeGreaterThan(0); expect(products.some(p => /jacket/i.test(p.name))).toBeTruthy();
             const prices = products.map(p => p.price); expect(isSorted(prices, "asc"), `Giá phải tăng dần: ${prices.join(", ")}`).toBeTruthy();
@@ -231,7 +231,7 @@ test.describe("SEARCH & FILTERS — 29 TEST CASES", () => {
             expect(p === null || p === "1", `Tham số p phải bị xóa hoặc bằng 1 (hiện tại: ${p})`).toBeTruthy();
             await expect(page.locator("body")).toContainText(/\b1\s*[-–]\s*\d+\s+of/i); await expect(page.locator("body")).not.toContainText(/13\s*[-–]\s*24\s+of/i);
         });
-        test('Search_UI_04 - Autocomplete / Dropdown gợi ý khi gõ "Shirt"', async ({ page: page }) => {
+        test("SEARCH_FLTR_UI_01 - Kiểm tra Autocomplete Dropdown gợi ý khi gõ từ khóa (Shirt)", async ({ page: page }) => {
             await openHome(page); const suggestionsResponse = page.waitForResponse(response => {
                 const url = new URL(response.url()); return url.pathname.includes("/catalogsearch/ajax/suggest/") && url.searchParams.get("q") === "Shirt";
             }, {
@@ -242,7 +242,7 @@ test.describe("SEARCH & FILTERS — 29 TEST CASES", () => {
             }); expect(await dropdown.locator("li, .item, a").count()).toBeGreaterThan(0); await expect(dropdown).toContainText(/shirt/i);
             expect(await dropdown.locator("img").count()).toBeGreaterThan(0); await expect(dropdown).toContainText(/\$\s?\d/);
         });
-        test('Search_UI_05 - Đổi biến thể màu khi xem chi tiết "Harbour stripe tee"', async ({ page: page }) => {
+        test("SEARCH_FLTR_UI_02 - Kiểm tra đổi biến thể màu sắc trên trang chi tiết sản phẩm", async ({ page: page }) => {
             await openHome(page); const box = await typeSearch(page, "Harbour stripe tee"); await pressEnterAndWait(page, box); await clickProductAndCheck(page, /harbour stripe tee/i);
             const snapshot = () => page.evaluate(() => {
                 const imgs = Array.from(document.querySelectorAll<HTMLImageElement>("main img, .product-view img, img")).slice(0, 6).map(i => i.currentSrc || i.src).join("|");
