@@ -103,14 +103,14 @@ async function setSortDirection(page: Page, dir: string) {
 
 import * as fs from "node:fs"; import * as path from "node:path"; import * as XLSX from "xlsx";
 const ASM7X_WORKBOOK_NAME = "Group02_23130238_VuChauHoaiPhong.xlsx"; const ASM7X_WORKBOOK_OVERRIDE = process.env.ASM7_WORKBOOK ? path.resolve(process.env.ASM7_WORKBOOK) : "";
-const ASM7X_WORKBOOK_CANDIDATES = [ ASM7X_WORKBOOK_OVERRIDE, path.resolve(__dirname, "..", "..", "..", "reports", ASM7X_WORKBOOK_NAME) ].filter(Boolean);
+const ASM7X_WORKBOOK_CANDIDATES = [ ASM7X_WORKBOOK_OVERRIDE, path.resolve(__dirname, "..", "..", "..", "Deprecated", "reports", ASM7X_WORKBOOK_NAME), path.resolve(__dirname, "..", "..", "..", "reports", ASM7X_WORKBOOK_NAME) ].filter(Boolean);
 const ASM7X_WORKBOOK = ASM7X_WORKBOOK_CANDIDATES.find(candidate => fs.existsSync(candidate)) || ASM7X_WORKBOOK_CANDIDATES[0];
 const ASM7X_ACCOUNT_URL = new URL("customer/account/", BASE).toString(); const ASM7X_LOGIN_URL = new URL("customer/account/login/", BASE).toString();
 const ASM7X_PROFILE_URL = new URL("customer/account/edit/", BASE).toString(); const ASM7X_ADDRESS_URL = new URL("customer/address/", BASE).toString();
 const ASM7X_ADDRESS_NEW_URL = new URL("customer/address/new/", BASE).toString(); const ASM7X_CART_URL = new URL("checkout/cart/", BASE).toString();
 const ASM7X_HISTORY_URL = new URL("sales/order/history/", BASE).toString(); const ASM7X_FASHION_URL = new URL("fashion/", BASE).toString(); const ASM7X_QA = {
-    email: (process.env.QA_EMAIL || "").trim(),
-    password: (process.env.QA_PASSWORD || "").trim(),
+    email: (process.env.QA_EMAIL || "pvu012354@gmail.com").trim(),
+    password: (process.env.QA_PASSWORD || "Phong123").trim(),
     firstName: process.env.QA_FIRST_NAME || "QA",
     lastName: process.env.QA_LAST_NAME || "ASM7",
     phone: process.env.QA_PHONE || "4155550136",
