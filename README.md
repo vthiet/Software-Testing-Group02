@@ -38,7 +38,7 @@ Mục tiêu của dự án:
 | Công cụ kiểm thử | Playwright Test |
 | Trình duyệt mặc định | Chromium |
 
-Các chức năng được kiểm thử được tổ chức theo từng nhóm test script trong thư mục `tests/`. Phạm vi chi tiết của từng thành viên được trình bày tại mục [Danh sách thành viên](#3-danh-sách-thành-viên) và thể hiện qua tên các thư mục, file test tương ứng.
+Các chức năng được kiểm thử được tổ chức theo từng nhóm test script trong thư mục `tests-scripts/`. Phạm vi chi tiết của từng thành viên được trình bày tại mục [Danh sách thành viên](#3-danh-sách-thành-viên) và thể hiện qua tên các thư mục, file test tương ứng.
 
 ## 3. Danh sách thành viên
 
@@ -49,8 +49,6 @@ Các chức năng được kiểm thử được tổ chức theo từng nhóm t
 |  3  | 23130238 | Vũ Châu Hoài Phong | 7. Danh mục & Sản phẩm (Hệ thống Tìm kiếm & Bộ lọc nâng cao - Search & Faceted Filters)<br>8. Khách hàng & Tài khoản (Quản lý Hồ sơ cá nhân & Sổ địa chỉ - Profile & Address Book)<br>9. Giỏ hàng & Thanh toán (Quản lý Đặt hàng & Hóa đơn - Order Placement & Invoice) |
 |  4  | 23130397 | Thòng Lý Tiểu Yến  | 10. Quản lý đánh giá<br>11. Đánh giá & Nhận xét sản phẩm (Product Reviews & Ratings)<br>12. Danh sách yêu thích & So sánh (Wishlist & Comparison)                                                                                                                       |
 |  5  | 23130327 | Nguyễn Hoài Thương | 13. Báo cáo Thống kê Doanh thu (Sales Analytics & Reports)<br>14. Quản lý Mã giảm giá (Coupon/Discount Code System)<br>15. Quản lý Giỏ hàng (Shopping Cart Management)                                                                                                  |
-
-> Thay các nội dung trong dấu `<...>` bằng thông tin thực tế của nhóm; thêm hoặc xóa dòng tùy theo số lượng thành viên.
 
 ## 4. Công nghệ và công cụ sử dụng
 
@@ -98,17 +96,17 @@ Software-Testing-Group02/
 ├── .env.example
 │
 ├── test-scripts/
-│   ├── Member01/
+│   ├── <MSSV_HoTen>/
 │   │   ├── Function01/
 │   │   ├── Function02/
 │   │   └── Function03/
 │   │
-│   ├── Member02/
+│   ├── <MSSV_HoTen>/
 │   │   ├── Function04/
 │   │   ├── Function05/
 │   │   └── Function06/
 │   │
-│   └── Member03/
+│   └── <MSSV_HoTen>/
 │       ├── Function07/
 │       ├── Function08/
 │       └── Function09/
@@ -191,7 +189,7 @@ Nếu test script có sử dụng tài khoản đăng nhập hoặc biến môi 
 
 ### 6.5. Kiểm tra cấu hình Playwright
 
-Trong `playwright.config.ts`, project sử dụng `tests/` làm thư mục chứa test và đọc `BASE_URL` từ biến môi trường. Cấu hình tham khảo:
+Trong `playwright.config.ts`, project sử dụng `tests-scripts/` làm thư mục chứa test và đọc `BASE_URL` từ biến môi trường. Cấu hình tham khảo:
 
 ```ts
 import { defineConfig, devices } from '@playwright/test';
@@ -200,7 +198,7 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 export default defineConfig({
-  testDir: './tests',
+  testDir: './test-scripts',
   timeout: 30_000,
   expect: { timeout: 5_000 },
   fullyParallel: true,
@@ -233,8 +231,6 @@ Các thiết lập quan trọng:
 | `screenshot` | Cấu hình chụp screenshot khi test thất bại. |
 | `video` | Cấu hình ghi video khi test thất bại. |
 
-> Đoạn code trên là cấu hình tham khảo. Hãy đối chiếu với `playwright.config.ts` thực tế của repository trước khi thay thế, vì các tùy chọn chạy test phụ thuộc vào cấu hình hiện tại của nhóm.
-
 ## 7. Hướng dẫn chạy Test Scripts của từng thành viên
 
 Mở terminal tại thư mục gốc của project trước khi chạy các lệnh bên dưới.
@@ -244,25 +240,25 @@ Mở terminal tại thư mục gốc của project trước khi chạy các lệ
 Thay `<MSSV_HoTen>` bằng tên thư mục thực tế của thành viên:
 
 ```bash
-npx playwright test tests/<MSSV_HoTen>
+npx playwright test tests-scripts/<MSSV_HoTen>
 ```
 
 Ví dụ:
 
 ```bash
-npx playwright test tests/22123456_NguyenVanA
+npx playwright test tests-scripts/23130314_VoVanThiet
 ```
 
 ### 7.2. Chạy một file test cụ thể
 
 ```bash
-npx playwright test tests/<MSSV_HoTen>/<ten-file>.spec.ts
+npx playwright test tests-scripts/<MSSV_HoTen>/<ten-file>.spec.ts
 ```
 
 Ví dụ:
 
 ```bash
-npx playwright test tests/22123456_NguyenVanA/product-management.spec.ts
+npx playwright test tests-scripts/23130314_VoVanThiet/product-management.spec.ts
 ```
 
 ### 7.3. Chạy một test case cụ thể
@@ -278,13 +274,13 @@ Tên test phải khớp với nội dung được khai báo trong `test()` của
 ### 7.4. Chạy test có giao diện trình duyệt
 
 ```bash
-npx playwright test tests/<MSSV_HoTen> --headed
+npx playwright test tests-scripts/<MSSV_HoTen> --headed
 ```
 
 ### 7.5. Chạy test trong UI Mode
 
 ```bash
-npx playwright test tests/<MSSV_HoTen> --ui
+npx playwright test tests-scripts/<MSSV_HoTen> --ui
 ```
 
 UI Mode cho phép chọn test, chạy lại test và quan sát quá trình thực thi trực quan.
@@ -395,7 +391,7 @@ npx playwright codegen https://mahocommerce.com/about/demo/
 ### 10.1. Debug một file test
 
 ```bash
-npx playwright test tests/<MSSV_HoTen>/<ten-file>.spec.ts --debug
+npx playwright test tests-scripts/<MSSV_HoTen>/<ten-file>.spec.ts --debug
 ```
 
 ### 10.2. Một số lỗi thường gặp
