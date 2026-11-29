@@ -1,10 +1,10 @@
-# Test Design Matrix: Search & Faceted Filters (Maho Commerce)
+﻿# Test Design Matrix: Search & Faceted Filters (Maho Commerce)
 
 **Project:** Maho Commerce Automation Testing
 **Tool Target:** Playwright (JavaScript)
 **Environment:** `https://demo.mahocommerce.com/default/`
 **Module:** Storefront Search, Autocomplete, Faceted Filters, Sorting and URL State
-**Spec:** `tests/23130238_VuChauHoaiPhong/search-filters.spec.js`
+**Spec:** `tests/23130238_VuChauHoaiPhong/search-filters.spec.ts`
 **Scope:** 29 test cases (24 functional/conditional, 5 defect)
 **Methodology:** Equivalence Partitioning (EP), Boundary Value Analysis (BVA), state-transition and security testing
 
@@ -14,10 +14,10 @@
 
 | Requirement Level 1 | Requirement Level 2 | Requirement Level 3 | Test Criteria (Test Case Description) | Test Type | Note / Automation Strategy (Playwright) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Search & Faceted Filters** | **Keyword Search** | Exact product name | **Search_Exact_01** — Tìm đúng tên đầy đủ “Bib shorts” | Functional / E2E | Nhập exact keyword; chờ navigation/response; xác nhận URL hoặc PDP/result đúng sản phẩm. |
-|  |  | Partial keyword | **Search_Partial_02** — Tìm theo từ khóa một phần “Shirt” | Functional / EP | Tìm “Shirt”; xác nhận HTTP response thành công và kết quả có tên chứa keyword. |
-|  |  | Trim whitespace | **Search_Trim_03** — Tìm được kết quả dù có khoảng trắng thừa “Jacket” | Validation / EP | Nhập keyword có khoảng trắng hai đầu; xác nhận query được chuẩn hóa và có sản phẩm liên quan. |
-|  |  | Maximum query length | **Search_MaxLength_04** — Giới hạn tối đa ký tự ô tìm kiếm | Boundary / BVA | Nhập chuỗi 300 ký tự; xác nhận input giới hạn độ dài và request không gây lỗi server. |
+| **Search & Faceted Filters** | **Keyword Search** | Exact product name | **SEARCH_FLTR_Search_01** — Tìm đúng tên đầy đủ "Shorts" *(Spec: `Search_Exact_01`)*” | Functional / E2E | Nhập exact keyword "Shorts"; chờ navigation/response; xác nhận URL hoặc PDP/result đúng sản phẩm. |
+|  |  | Partial keyword | **SEARCH_FLTR_Search_02** *(Spec: `Search_Partial_02`)* — Tìm theo từ khóa một phần “Shirt” | Functional / EP | Tìm “Shirt”; xác nhận HTTP response thành công và kết quả có tên chứa keyword. |
+|  |  | Trim whitespace | **SEARCH_FLTR_Search_03** *(Spec: `Search_Trim_03`)* — Tìm được kết quả dù có khoảng trắng thừa “Jacket” | Validation / EP | Nhập keyword có khoảng trắng hai đầu; xác nhận query được chuẩn hóa và có sản phẩm liên quan. |
+|  |  | Maximum query length | **SEARCH_FLTR_Search_04** *(Spec: `Search_MaxLength_04`)* — Giới hạn tối đa ký tự ô tìm kiếm | Boundary / BVA | Nhập chuỗi 300 ký tự; xác nhận input giới hạn độ dài và request không gây lỗi server. |
 |  |  | XSS in search | **Search_Security_05** — Chống XSS ở ô tìm kiếm | Security | Gửi payload XSS; theo dõi dialog và HTML/UI; xác nhận payload không thực thi hoặc được WAF an toàn chặn. |
 |  |  | No-result query | **Search_NoResult_06** — Từ khóa không tồn tại “xyznotfound999” | Functional / Negative | Tìm chuỗi không tồn tại; xác nhận thông báo no results, không có product cards và các thành phần trang vẫn tải. |
 |  | **Price/Facet Filters** | Valid price range | **Filter_PriceValid_01** — Lọc giá hợp lệ $20–$50 | Functional / BVA | Áp dụng min/max qua UI; xác nhận range hiển thị và mọi sản phẩm nằm trong khoảng giá. |

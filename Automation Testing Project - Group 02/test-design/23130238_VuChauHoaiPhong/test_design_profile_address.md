@@ -4,7 +4,7 @@
 **Tool Target:** Playwright (JavaScript)
 **Environment:** `https://demo.mahocommerce.com/default/`
 **Module:** Customer Sign In, Profile Information and Address Book
-**Spec:** `tests/23130238_VuChauHoaiPhong/profile-address.spec.js`
+**Spec:** `tests/23130238_VuChauHoaiPhong/profile-address.spec.ts`
 **Scope:** 29 test cases (25 functional, 4 defect)
 **Methodology:** Equivalence Partitioning (EP), Boundary Value Analysis (BVA), state-transition and security testing
 
