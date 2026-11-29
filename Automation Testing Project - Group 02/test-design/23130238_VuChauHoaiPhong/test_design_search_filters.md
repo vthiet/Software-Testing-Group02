@@ -4,7 +4,7 @@
 **Tool Target:** Playwright (JavaScript)
 **Environment:** `https://demo.mahocommerce.com/default/`
 **Module:** Storefront Search, Autocomplete, Faceted Filters, Sorting and URL State
-**Spec:** `tests/23130238_VuChauHoaiPhong/search-filters.spec.js`
+**Spec:** `tests/23130238_VuChauHoaiPhong/search-filters.spec.ts`
 **Scope:** 29 test cases (24 functional/conditional, 5 defect)
 **Methodology:** Equivalence Partitioning (EP), Boundary Value Analysis (BVA), state-transition and security testing
 

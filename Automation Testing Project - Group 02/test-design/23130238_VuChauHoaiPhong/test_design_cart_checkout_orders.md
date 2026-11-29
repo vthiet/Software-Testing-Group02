@@ -4,7 +4,7 @@
 **Tool Target:** Playwright (JavaScript)
 **Environment:** `https://demo.mahocommerce.com/default/`
 **Module:** Shopping Cart, Guest Checkout, Order Placement and Invoice
-**Spec:** `tests/23130238_VuChauHoaiPhong/cart-checkout-orders.spec.js`
+**Spec:** `tests/23130238_VuChauHoaiPhong/cart-checkout-orders.spec.ts`
 **Scope:** 30 test cases (26 functional, 4 defect)
 **Methodology:** Equivalence Partitioning (EP), Boundary Value Analysis (BVA), state-transition and end-to-end testing
 
