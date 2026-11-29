@@ -122,11 +122,11 @@ test.describe("ORDER PLACEMENT & INVOICE — 26 FUNCTIONAL CASES", () => {
         await asm7xExecute(testInfo, page, id, () => callback(page, browser), {
             guest: true,
             ...options
-        }); }; test("Cart_OpenEmpty_01 - Mở giỏ hàng khi chưa có sản phẩm", run("Cart_OpenEmpty_01", async page => {
+        }); }; test("ORDER_INV_Cart_01 - Kiểm tra mở giỏ hàng khi chưa có sản phẩm", run("Cart_OpenEmpty_01", async page => {
         await asm7xGo(page, ASM7X_CART_URL); const body = (await page.locator("body").innerText()).toLowerCase();
         expect(/shopping cart is empty|your cart is empty|no items in your cart|you have no items/i.test(body)).toBeTruthy();
         const rows = page.locator("#shopping-cart-table tbody tr, .cart-table tbody tr, .cart-item, .cart-row, .cart.item"); expect(await rows.count()).toBe(0);
-        return "Cart ở trạng thái rỗng và không chứa dòng sản phẩm."; })); test("Cart_AddProduct_02 - Thêm một sản phẩm còn hàng vào giỏ", run("Cart_AddProduct_02", async page => {
+        return "Cart ở trạng thái rỗng và không chứa dòng sản phẩm."; })); test("ORDER_INV_Cart_02 - Kiểm tra thêm một sản phẩm còn hàng vào giỏ", run("Cart_AddProduct_02", async page => {
         const reset = await asm7xResetCart(page); if (!reset.ok) {
             return {
                 blocked: true,
@@ -139,7 +139,7 @@ test.describe("ORDER PLACEMENT & INVOICE — 26 FUNCTIONAL CASES", () => {
             }; }
         const qty = await asm7xCartQty(page); expect(await qty.count()).toBeGreaterThan(0); expect(Number(await qty.first().inputValue())).toBe(1);
         return `Cart ban đầu rỗng; sau Add to Cart hiển thị ${ASM7X_PRODUCT_ONE}, quantity=1.`; }));
-    test("Cart_AddSameProduct_03 - Thêm cùng sản phẩm hai lần", run("Cart_AddSameProduct_03", async page => {
+    test("ORDER_INV_Cart_03 - Kiểm tra thêm cùng một sản phẩm vào giỏ hai lần", run("Cart_AddSameProduct_03", async page => {
         const reset = await asm7xResetCart(page); if (!reset.ok) {
             return {
                 blocked: true,
@@ -166,7 +166,7 @@ test.describe("ORDER PLACEMENT & INVOICE — 26 FUNCTIONAL CASES", () => {
                 reason: "Không có quantity input để xác minh số lượng gộp."
             }; }
         const value = Number(await qty.inputValue()); expect(value).toBeGreaterThanOrEqual(2); return `Thêm cùng sản phẩm hai lần; Cart quantity=${value}.`; }));
-    test("Cart_UpdateQtyValid_04 - Cập nhật số lượng sang 2", run("Cart_UpdateQtyValid_04", async page => {
+    test("ORDER_INV_Cart_04 - Kiểm tra cập nhật số lượng sản phẩm sang giá trị nguyên dương", run("Cart_UpdateQtyValid_04", async page => {
         const reset = await asm7xResetCart(page); if (!reset.ok) {
             return {
                 blocked: true,
@@ -190,7 +190,7 @@ test.describe("ORDER PLACEMENT & INVOICE — 26 FUNCTIONAL CASES", () => {
         await qty.fill("2"); expect(await asm7xUpdateCart(page)).toBeTruthy(); await asm7xGo(page, ASM7X_CART_URL); const updated = await asm7xCartRow(page, ASM7X_PRODUCT_ONE);
         const input = updated ? await asm7xFind(updated, [ 'input[name*="qty"]', "input.qty", 'input[type="number"]' ]) : null; expect(input).not.toBeNull();
         expect(Number(await input!.inputValue())).toBe(2); return "Quantity được cập nhật từ 1 lên 2 và vẫn giữ sau khi tải lại Cart."; }));
-    test("Cart_UpdateQtyZero_05 - Xử lý quantity bằng 0", run("Cart_UpdateQtyZero_05", async page => {
+    test("ORDER_INV_Cart_05 - Kiểm tra xử lý khi đặt số lượng bằng 0", run("Cart_UpdateQtyZero_05", async page => {
         const reset = await asm7xResetCart(page); if (!reset.ok) {
             return {
                 blocked: true,
@@ -216,7 +216,7 @@ test.describe("ORDER PLACEMENT & INVOICE — 26 FUNCTIONAL CASES", () => {
         const value = valueInput ? Number(await valueInput.inputValue()) : 0; const body = await page.locator("body").innerText();
         const rejected = invalid || !row || value >= 1 || /minimum quantity|invalid quantity/i.test(body); expect(rejected).toBeTruthy();
         return `Quantity=0 được xử lý; rowExists=${Boolean(row)}; quantityAfter=${value}; nativeInvalid=${invalid}.`; }));
-    test("Cart_UpdateQtyInvalid_06 - Nhập chữ, số âm và số thập phân", run("Cart_UpdateQtyInvalid_06", async page => {
+    test("ORDER_INV_Cart_06 - Kiểm tra nhập số lượng không hợp lệ (chữ, số âm, số thập phân)", run("Cart_UpdateQtyInvalid_06", async page => {
         const reset = await asm7xResetCart(page); if (!reset.ok) {
             return {
                 blocked: true,
@@ -239,7 +239,7 @@ test.describe("ORDER PLACEMENT & INVOICE — 26 FUNCTIONAL CASES", () => {
                 nativeInvalid: nativeInvalid
             }); expect(nativeInvalid || !/^-?\d+(?:\.\d+)?$/.test(acceptedValue) || !Number.isInteger(Number(acceptedValue)) || Number(acceptedValue) < 1).toBeTruthy(); }
         return `Đã kiểm tra dữ liệu chữ/số âm/thập phân; observed=${JSON.stringify(outcomes)}.`; }));
-    test("Cart_RemoveItem_07 - Xóa một sản phẩm khỏi giỏ", run("Cart_RemoveItem_07", async page => {
+    test("ORDER_INV_Cart_07 - Kiểm tra xóa một sản phẩm khỏi giỏ", run("Cart_RemoveItem_07", async page => {
         const reset = await asm7xResetCart(page); if (!reset.ok) {
             return {
                 blocked: true,
@@ -258,7 +258,7 @@ test.describe("ORDER PLACEMENT & INVOICE — 26 FUNCTIONAL CASES", () => {
         expect(await asm7xRemoveCartItem(page, ASM7X_PRODUCT_ONE)).toBeTruthy(); const body = (await page.locator("body").innerText()).toLowerCase();
         expect(body).not.toContain(ASM7X_PRODUCT_ONE.toLowerCase()); expect(body).toContain(ASM7X_PRODUCT_TWO.toLowerCase());
         return `Đã xóa ${ASM7X_PRODUCT_ONE}; ${ASM7X_PRODUCT_TWO} vẫn còn trong Cart.`; }));
-    test("Cart_SubtotalRecalculate_08 - Tính lại subtotal sau thay đổi quantity", run("Cart_SubtotalRecalculate_08", async page => {
+    test("ORDER_INV_Cart_08 - Kiểm tra tính lại subtotal sau khi thay đổi số lượng", run("Cart_SubtotalRecalculate_08", async page => {
         const reset = await asm7xResetCart(page); if (!reset.ok) {
             return {
                 blocked: true,
@@ -303,7 +303,7 @@ test.describe("ORDER PLACEMENT & INVOICE — 26 FUNCTIONAL CASES", () => {
             }; }
         expect(values.quantity).toBe(2); expect(Math.abs(values.subtotal - unit * 2)).toBeLessThanOrEqual(.02);
         return `UnitPrice=${unit}; Qty=${values.quantity}; Subtotal=${values.subtotal}; Expected=${(unit * 2).toFixed(2)}.`; }));
-    test("Checkout_Open_09 - Chuyển từ Cart sang Checkout", run("Checkout_Open_09", async page => {
+    test("ORDER_INV_Checkout_01 - Kiểm tra chuyển từ giỏ hàng sang checkout", run("Checkout_Open_09", async page => {
         const reset = await asm7xResetCart(page); if (!reset.ok) {
             return {
                 blocked: true,
@@ -316,7 +316,7 @@ test.describe("ORDER PLACEMENT & INVOICE — 26 FUNCTIONAL CASES", () => {
             }; }
         expect(await asm7xOpenCheckout(page)).toBeTruthy(); expect(/checkout|shipping|billing|payment/i.test(await page.locator("body").innerText())).toBeTruthy();
         return `Proceed to Checkout mở thành công; URL=${page.url()}.`; }));
-    test("Checkout_GuestFlow_10 - Checkout với khách chưa đăng nhập", run("Checkout_GuestFlow_10", async (page, browser) => {
+    test("ORDER_INV_Checkout_02 - Kiểm tra luồng checkout đối với khách chưa đăng nhập", run("Checkout_GuestFlow_10", async (page, browser) => {
         const context = await browser.newContext({
             viewport: {
                 width: 1366,
@@ -379,7 +379,7 @@ test.describe("ORDER PLACEMENT & INVOICE — 26 FUNCTIONAL CASES", () => {
             await context.close(); }
     }, {
         guest: true
-    })); test("Checkout_EmailValidation_11 - Email bắt buộc và định dạng", run("Checkout_EmailValidation_11", async page => {
+    })); test("ORDER_INV_Checkout_03 - Kiểm tra email bắt buộc và định dạng email tại checkout", run("Checkout_EmailValidation_11", async page => {
         const reset = await asm7xResetCart(page); if (!reset.ok) {
             return {
                 blocked: true,
@@ -404,7 +404,7 @@ test.describe("ORDER PLACEMENT & INVOICE — 26 FUNCTIONAL CASES", () => {
         const emptyInvalid = !await email.inputValue() && await asm7xRequired(email); await email.fill("invalid-email"); const formatInvalid = await asm7xInvalid(email);
         await email.fill(original); expect(emptyInvalid).toBeTruthy(); expect(formatInvalid).toBeTruthy();
         return `Email validation observed; emptyInvalid=${emptyInvalid}; invalidFormat=${formatInvalid}; original restored.`; }));
-    test("Checkout_AddressRequired_12 - Các trường địa chỉ giao hàng bắt buộc", run("Checkout_AddressRequired_12", async page => {
+    test("ORDER_INV_Checkout_04 - Kiểm tra các trường địa chỉ giao hàng bắt buộc tại checkout", run("Checkout_AddressRequired_12", async page => {
         const reset = await asm7xResetCart(page); if (!reset.ok) {
             return {
                 blocked: true,
@@ -429,7 +429,7 @@ test.describe("ORDER PLACEMENT & INVOICE — 26 FUNCTIONAL CASES", () => {
         let requiredCount = 0; for (const field of fields) {
             await field!.fill(""); if (await asm7xRequired(field!)) requiredCount++; }
         expect(requiredCount).toBe(fields.length); return `Checkout address validation: ${requiredCount}/${fields.length} empty fields are marked required by the storefront.`; }));
-    test("Checkout_PhoneInvalid_13 - Telephone checkout không hợp lệ", run("Checkout_PhoneInvalid_13", async page => {
+    test("ORDER_INV_Checkout_05 - Kiểm tra validation số điện thoại tại checkout", run("Checkout_PhoneInvalid_13", async page => {
         const reset = await asm7xResetCart(page); if (!reset.ok) {
             return {
                 blocked: true,
@@ -452,7 +452,7 @@ test.describe("ORDER PLACEMENT & INVOICE — 26 FUNCTIONAL CASES", () => {
             }; }
         await phone.fill(""); const invalid = !await phone.inputValue() && await asm7xRequired(phone); expect(invalid).toBeTruthy();
         return "Telephone trống được storefront đánh dấu là trường bắt buộc."; }));
-    test("Checkout_PostalValid_14 - Postal Code hợp lệ", run("Checkout_PostalValid_14", async page => {
+    test("ORDER_INV_Checkout_06 - Kiểm tra checkout chấp nhận postal code đúng định dạng", run("Checkout_PostalValid_14", async page => {
         const reset = await asm7xResetCart(page); if (!reset.ok) {
             return {
                 blocked: true,
@@ -481,7 +481,7 @@ test.describe("ORDER PLACEMENT & INVOICE — 26 FUNCTIONAL CASES", () => {
                 await country.selectOption(us.value); }
         }
         await zip.fill("90210"); expect(await asm7xInvalid(zip)).toBeFalsy(); return "Postal Code 90210 không bị frontend validation từ chối với country đã chọn."; }));
-    test("Checkout_PostalInvalid_15 - Postal Code sai định dạng", run("Checkout_PostalInvalid_15", async page => {
+    test("ORDER_INV_Checkout_07 - Kiểm tra checkout với postal code sai định dạng", run("Checkout_PostalInvalid_15", async page => {
         const reset = await asm7xResetCart(page); if (!reset.ok) {
             return {
                 blocked: true,
@@ -504,7 +504,7 @@ test.describe("ORDER PLACEMENT & INVOICE — 26 FUNCTIONAL CASES", () => {
             }; }
         const original = await zip.inputValue(); await zip.fill("ABCDE"); await zip.press("Tab"); await page.waitForTimeout(150); const invalid = await asm7xInvalid(zip);
         await zip.fill(original); expect(invalid).toBeTruthy(); return "Postal Code không hợp lệ đã bị storefront đánh dấu từ chối."; }));
-    test("Checkout_ShippingMethod_16 - Chọn phương thức giao hàng", run("Checkout_ShippingMethod_16", async page => {
+    test("ORDER_INV_Checkout_08 - Kiểm tra lựa chọn phương thức giao hàng", run("Checkout_ShippingMethod_16", async page => {
         const reset = await asm7xResetCart(page); if (!reset.ok) {
             return {
                 blocked: true,
@@ -529,7 +529,7 @@ test.describe("ORDER PLACEMENT & INVOICE — 26 FUNCTIONAL CASES", () => {
             }; }
         await radios.first().check().catch(async () => radios.first().click()); expect(await radios.first().isChecked()).toBeTruthy();
         return `Đã chọn phương thức vận chuyển; value=${await radios.first().getAttribute("value") || "not exposed"}.`; }));
-    test("Checkout_PaymentMethod_17 - Chọn phương thức thanh toán test", run("Checkout_PaymentMethod_17", async page => {
+    test("ORDER_INV_Checkout_09 - Kiểm tra lựa chọn phương thức thanh toán trên storefront", run("Checkout_PaymentMethod_17", async page => {
         const reset = await asm7xResetCart(page); if (!reset.ok) {
             return {
                 blocked: true,
@@ -553,7 +553,7 @@ test.describe("ORDER PLACEMENT & INVOICE — 26 FUNCTIONAL CASES", () => {
                 reason: payment.reason
             }; }
         return `Đã chọn payment method test/offline: ${payment.label}.`; }));
-    test("Checkout_SubmitMissing_18 - Không tạo đơn khi thiếu dữ liệu bắt buộc", run("Checkout_SubmitMissing_18", async page => {
+    test("ORDER_INV_Checkout_10 - Kiểm tra không tạo đơn khi checkout thiếu dữ liệu bắt buộc", run("Checkout_SubmitMissing_18", async page => {
         const reset = await asm7xResetCart(page); if (!reset.ok) {
             return {
                 blocked: true,
@@ -579,7 +579,7 @@ test.describe("ORDER PLACEMENT & INVOICE — 26 FUNCTIONAL CASES", () => {
             await continueButton.click(); await page.waitForLoadState("domcontentloaded").catch(() => {}); await page.waitForTimeout(350); }
         expect(/success|order-received|thank-you/i.test(page.url())).toBeFalsy(); expect(await required.inputValue()).toBe("");
         return `Email bắt buộc được để trống; checkout không báo hoàn tất đơn; URL=${page.url()}.`; }));
-    test("Order_PlaceValid_19 - Đặt đơn hàng test bằng payment offline", run("Order_PlaceValid_19", async page => {
+    test("ORDER_INV_PlaceOrder_01 - Kiểm tra đặt một đơn hàng test với dữ liệu hợp lệ", run("Order_PlaceValid_19", async page => {
         const result = await asm7xPlaceTestOrder(page); if (!result.ok) {
             return {
                 blocked: true,
@@ -587,7 +587,7 @@ test.describe("ORDER PLACEMENT & INVOICE — 26 FUNCTIONAL CASES", () => {
             }; }
         expect(result.orderNumber).toBeTruthy(); return `Đặt đơn test thành công qua UI; order number=${result.orderNumber}; payment=${result.payment}.`; }, {
         guest: false
-    })); test("Order_ReferenceDisplayed_20 - Mã đơn hiển thị sau khi đặt hàng", run("Order_ReferenceDisplayed_20", async page => {
+    })); test("ORDER_INV_PlaceOrder_02 - Kiểm tra mã đơn hàng hiển thị sau khi đặt hàng thành công", run("Order_ReferenceDisplayed_20", async page => {
         const order = await asm7xPlaceTestOrder(page); if (!order.ok) {
             return {
                 blocked: true,
@@ -596,7 +596,7 @@ test.describe("ORDER PLACEMENT & INVOICE — 26 FUNCTIONAL CASES", () => {
         const body = await page.locator("body").innerText(); expect(body).toContain(order.orderNumber);
         return `Confirmation của đơn vừa tạo hiển thị order reference '${order.orderNumber}'.`; }, {
         guest: false
-    })); test("Order_NumberUnique_21 - Mã đơn khác nhau giữa hai đơn", run("Order_NumberUnique_21", async page => {
+    })); test("ORDER_INV_PlaceOrder_03 - Kiểm tra mã đơn hàng khác nhau giữa hai đơn độc lập", run("Order_NumberUnique_21", async page => {
         if (!ASM7X_ALLOW_TWO_ORDERS) {
             return {
                 blocked: true,
@@ -614,7 +614,7 @@ test.describe("ORDER PLACEMENT & INVOICE — 26 FUNCTIONAL CASES", () => {
             }; }
         expect(second.orderNumber).not.toBe(first.orderNumber); return `Order A=${first.orderNumber}; Order B=${second.orderNumber}; hai mã khác nhau.`; }, {
         guest: false
-    })); test("Order_DoubleSubmit_22 - Chống tạo đơn trùng khi nhấn nhanh", run("Order_DoubleSubmit_22", async page => {
+    })); test("ORDER_INV_PlaceOrder_04 - Kiểm tra chống tạo đơn trùng khi nhấn Place Order nhiều lần nhanh", run("Order_DoubleSubmit_22", async page => {
         if (!ASM7X_ALLOW_ORDER) {
             return {
                 blocked: true,
@@ -663,7 +663,7 @@ test.describe("ORDER PLACEMENT & INVOICE — 26 FUNCTIONAL CASES", () => {
         expect(afterCount - beforeCount).toBe(1);
         return `Double-click chỉ tạo thêm đúng 1 dòng đơn hàng trong My Orders; before=${beforeCount}; after=${afterCount}; reference=${match![1]}.`; }, {
         guest: false
-    })); test("Order_ConfirmationRefresh_23 - Tải lại trang xác nhận", run("Order_ConfirmationRefresh_23", async page => {
+    })); test("ORDER_INV_PlaceOrder_05 - Kiểm tra tải lại trang xác nhận không tạo thêm đơn hàng", run("Order_ConfirmationRefresh_23", async page => {
         const order = await asm7xPlaceTestOrder(page); if (!order.ok) {
             return {
                 blocked: true,
@@ -676,7 +676,7 @@ test.describe("ORDER PLACEMENT & INVOICE — 26 FUNCTIONAL CASES", () => {
         const safeWarning = /resubmit|reload|refresh|already placed/i.test(after); expect(stable || safeWarning).toBeTruthy();
         return `Refresh confirmation: same reference retained=${stable}; safe warning shown=${safeWarning}.`; }, {
         guest: false
-    })); test("Order_ConfirmationEmail_24 - Email xác nhận đơn hàng", run("Order_ConfirmationEmail_24", async page => {
+    })); test("ORDER_INV_PlaceOrder_06 - Kiểm tra email xác nhận đơn hàng gửi tới email test", run("Order_ConfirmationEmail_24", async page => {
         if (!ASM7X_QA_ORDER_NUMBER) {
             return {
                 blocked: true,
@@ -690,7 +690,7 @@ test.describe("ORDER PLACEMENT & INVOICE — 26 FUNCTIONAL CASES", () => {
         await asm7xGo(page, ASM7X_QA_INBOX_URL); const inboxBody = await page.locator("body").innerText(); expect(inboxBody).toContain(ASM7X_QA_ORDER_NUMBER);
         expect(/order confirmation|order|invoice/i.test(inboxBody)).toBeTruthy(); return `Hộp thư QA hiển thị email xác nhận chứa order ${ASM7X_QA_ORDER_NUMBER}.`; }, {
         guest: false
-    })); test("Order_HistoryVisible_25 - Đơn mới xuất hiện trong lịch sử", run("Order_HistoryVisible_25", async page => {
+    })); test("ORDER_INV_PlaceOrder_07 - Kiểm tra đơn hàng mới xuất hiện trong lịch sử mua hàng", run("Order_HistoryVisible_25", async page => {
         const order = await asm7xPlaceTestOrder(page); if (!order.ok) {
             return {
                 blocked: true,
@@ -703,7 +703,7 @@ test.describe("ORDER PLACEMENT & INVOICE — 26 FUNCTIONAL CASES", () => {
             }; }
         return `My Orders hiển thị đúng đơn ${order.orderNumber}.`; }, {
         guest: false
-    })); test("Invoice_AccessFromOrder_26 - Mở hóa đơn từ chi tiết đơn", run("Invoice_AccessFromOrder_26", async page => {
+    })); test("ORDER_INV_Invoice_01 - Kiểm tra xem thông tin hóa đơn từ chi tiết đơn hàng trên storefront", run("Invoice_AccessFromOrder_26", async page => {
         const orderResult = await asm7xPlaceTestOrder(page); if (!orderResult.ok) {
             return {
                 blocked: true,
@@ -742,7 +742,7 @@ test.describe("DEFECT — Order Placement & Invoice (4 cases)", () => {
 
     // DEF_Order_01 ─ State Management / Integration
     // Giỏ hàng guest phải được merge vào tài khoản sau khi đăng nhập.
-    test("DEF_Order_01 - Giỏ hàng guest được merge khi đăng nhập tài khoản", runDef("DEF_Order_01", async (page, browser) => {
+    test("ORDER_INV_Cart_09 - [DEFECT] Kiểm tra việc hợp nhất giỏ hàng Guest vào tài khoản sau khi đăng nhập", runDef("DEF_Order_01", async (page, browser) => {
         if (!ASM7X_QA.email || !ASM7X_QA.password) {
             return { blocked: true, reason: "Chưa khai báo QA_EMAIL/QA_PASSWORD." };
         }
@@ -774,7 +774,7 @@ test.describe("DEFECT — Order Placement & Invoice (4 cases)", () => {
 
     // DEF_Order_02 ─ Boundary Value / Business Logic
     // Thêm số lượng cực lớn (9999) vào giỏ → server không được trả lỗi 500.
-    test("DEF_Order_02 - Số lượng cực lớn (9999) không gây lỗi server 500", runDef("DEF_Order_02", async page => {
+    test("ORDER_INV_Cart_10 - [DEFECT] Kiểm tra thêm sản phẩm vào giỏ với số lượng cực lớn 9999", runDef("DEF_Order_02", async page => {
         const reset = await asm7xResetCart(page);
         if (!reset.ok) return { blocked: true, reason: reset.reason };
 
@@ -820,7 +820,7 @@ test.describe("DEFECT — Order Placement & Invoice (4 cases)", () => {
 
     // DEF_Order_03 ─ Business Logic / State Management
     // Nhập coupon vào cart → xóa item → coupon state và tổng tiền phải nhất quán.
-    test("DEF_Order_03 - Coupon state nhất quán sau khi xóa sản phẩm khỏi giỏ", runDef("DEF_Order_03", async page => {
+    test("ORDER_INV_Cart_11 - [DEFECT] Kiểm tra tính lại tổng tiền khi xóa bớt sản phẩm trong giỏ có áp dụng coupon", runDef("DEF_Order_03", async page => {
         const reset = await asm7xResetCart(page);
         if (!reset.ok) return { blocked: true, reason: reset.reason };
 
@@ -872,7 +872,7 @@ test.describe("DEFECT — Order Placement & Invoice (4 cases)", () => {
 
     // DEF_Order_04 ─ Business Logic / Data Consistency
     // Giá trong giỏ hàng phải khớp với giá trên trang chi tiết sản phẩm (không có hidden markup).
-    test("DEF_Order_04 - Giá sản phẩm trong giỏ phải khớp giá trang chi tiết", runDef("DEF_Order_04", async page => {
+    test("ORDER_INV_Cart_12 - [DEFECT] Kiểm tra tính nhất quán giữa đơn giá trên trang chi tiết và trong giỏ hàng", runDef("DEF_Order_04", async page => {
         const reset = await asm7xResetCart(page);
         if (!reset.ok) return { blocked: true, reason: reset.reason };
 
