@@ -109,7 +109,7 @@ test.describe('Defects Verification', () => {
         await page.locator('button:has-text("Show Report")').click();
         await page.waitForTimeout(2000);
 
-        await page.screenshot({ path: path.join(EVIDENCE_DIR, 'SalesReports-DEF01.png'), fullPage: true });
+        await page.screenshot({ path: path.join(EVIDENCE_DIR, 'SALES_RPT_DEF_01.png'), fullPage: true });
 
         const hasValidationAdvice = await page.locator('.validation-advice, .error-msg, .messages .error-msg').isVisible().catch(() => false);
         expect(hasValidationAdvice).toBeFalsy();
@@ -123,7 +123,7 @@ test.describe('Defects Verification', () => {
         await exportBtn.click();
         await page.waitForTimeout(300);
 
-        await page.screenshot({ path: path.join(EVIDENCE_DIR, 'SalesReports-DEF02.png') });
+        await page.screenshot({ path: path.join(EVIDENCE_DIR, 'SALES_RPT_DEF_02.png') });
 
         const isStillEnabled = await exportBtn.isEnabled();
         expect(isStillEnabled).toBeTruthy();
@@ -136,7 +136,7 @@ test.describe('Defects Verification', () => {
         await page.locator('button:has-text("Show Report")').click();
         await page.waitForTimeout(2000);
 
-        await page.screenshot({ path: path.join(EVIDENCE_DIR, 'SalesReports-DEF03.png'), fullPage: true });
+        await page.screenshot({ path: path.join(EVIDENCE_DIR, 'SALES_RPT_DEF_03.png'), fullPage: true });
 
         const gridVisible = await page.locator('.grid, table').first().isVisible().catch(() => false);
         expect(gridVisible).toBeTruthy();
@@ -147,7 +147,7 @@ test.describe('Defects Verification', () => {
         await page.goto(`${ADMIN_URL}report_sales/sales/`, { waitUntil: 'domcontentloaded' });
         await page.waitForTimeout(2000);
 
-        await page.screenshot({ path: path.join(EVIDENCE_DIR, 'SalesReports-DEF04.png'), fullPage: true });
+        await page.screenshot({ path: path.join(EVIDENCE_DIR, 'SALES_RPT_DEF_04.png'), fullPage: true });
 
         const isKickedOut = page.url().includes('dashboard') || 
                             await page.locator('#username').isVisible().catch(() => false) ||
@@ -165,7 +165,7 @@ test.describe('Defects Verification', () => {
         await promoBtn.click();
         await page.waitForTimeout(3000);
 
-        await page.screenshot({ path: path.join(EVIDENCE_DIR, 'CouponManagement-DEF01.png') });
+        await page.screenshot({ path: path.join(EVIDENCE_DIR, 'COUPON_MGT_DEF_01.png') });
 
         const msgContainer = page.locator('#maho-promo-message, .promo-message, .messages .error-msg, body').first();
         const text = await msgContainer.innerText();
@@ -178,7 +178,7 @@ test.describe('Defects Verification', () => {
         await promoInput.scrollIntoViewIfNeeded();
         await page.waitForTimeout(1000);
 
-        await page.screenshot({ path: path.join(EVIDENCE_DIR, 'CouponManagement-DEF03.png') });
+        await page.screenshot({ path: path.join(EVIDENCE_DIR, 'COUPON_MGT_DEF_02.png') });
 
         const maxLengthAttr = await promoInput.getAttribute('maxlength');
         expect(maxLengthAttr).toBeNull();
@@ -193,7 +193,7 @@ test.describe('Defects Verification', () => {
         await updateBtn.click();
         await page.waitForTimeout(2000);
 
-        await page.screenshot({ path: path.join(EVIDENCE_DIR, 'ShoppingCart-DEF01.png') });
+        await page.screenshot({ path: path.join(EVIDENCE_DIR, 'CART_MGT_DEF_01.png') });
 
         const errorAlert = await page.locator('.messages .error-msg, li.error-msg').isVisible().catch(() => false);
         expect(errorAlert).toBeFalsy();
@@ -213,7 +213,7 @@ test.describe('Defects Verification', () => {
         await updateBtn.click();
         await page.waitForTimeout(2000);
 
-        await page.screenshot({ path: path.join(EVIDENCE_DIR, 'ShoppingCart-DEF02.png') });
+        await page.screenshot({ path: path.join(EVIDENCE_DIR, 'CART_MGT_DEF_02.png') });
 
         expect(dialogAppeared).toBeFalsy();
     });
@@ -226,7 +226,7 @@ test.describe('Defects Verification', () => {
         await updateBtn.click();
         await page.waitForTimeout(2000);
 
-        await page.screenshot({ path: path.join(EVIDENCE_DIR, 'ShoppingCart-DEF03.png') });
+        await page.screenshot({ path: path.join(EVIDENCE_DIR, 'CART_MGT_DEF_03.png') });
 
         const currentQtyVal = await qtyInput.inputValue();
         expect(currentQtyVal).toBe('9999');
@@ -238,15 +238,19 @@ test.describe('Defects Verification', () => {
         await tabCheckout.goto(`${BASE_URL}/default/checkout/onepage/`, { waitUntil: 'domcontentloaded' });
         await waitForReset(tabCheckout);
 
+        const totalCheckoutBefore = await tabCheckout.locator('.price').last().innerText().catch(() => '');
+
         const qtyInput = page.locator('#shopping-cart-table input[name*="[qty]"]').first();
         await qtyInput.fill('3');
         const updateBtn = page.locator('button[title="Update Shopping Cart"], button.btn-update').first();
         await updateBtn.click();
         await page.waitForTimeout(2000);
 
-        await page.screenshot({ path: path.join(EVIDENCE_DIR, 'ShoppingCart-DEF04.png') });
+        await page.screenshot({ path: path.join(EVIDENCE_DIR, 'CART_MGT_DEF_04.png') });
         const totalsTable = page.locator('#shopping-cart-totals-table, .cart-totals').first();
         await expect(totalsTable).toBeVisible();
+        const totalCartAfter = await totalsTable.locator('.price').last().innerText();
+        expect(totalCartAfter).not.toBe(totalCheckoutBefore);
         await tabCheckout.close();
     });
 
