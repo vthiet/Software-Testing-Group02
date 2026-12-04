@@ -250,4 +250,47 @@ test.describe('Defects Verification', () => {
         await tabCheckout.close();
     });
 
+    test('SALES_RPT_DEF_05: [Sales Reports] Bấm Export khi bỏ trống Từ ngày và Đến ngày không bị chặn validation mà vẫn tải xuống tệp rỗng', async ({ page }) => {
+        await goToReport(page, 'report_sales/sales');
+        await page.locator('#sales_report_from').fill('');
+        await page.locator('#sales_report_to').fill('');
+        const [download] = await Promise.all([
+            page.waitForEvent('download', { timeout: 10000 }),
+            page.locator('button:has-text("Export")').first().click()
+        ]);
+        await page.screenshot({ path: path.join(EVIDENCE_DIR, 'SALES_RPT_DEF_05.png') });
+        expect(download.suggestedFilename()).toMatch(/\.csv|\.xml/i);
+    });
+
+    test('COUPON_MGT_DEF_03: [Coupon Management] Admin cho phép tạo và kích hoạt (Active) mã giảm giá với mức chiết khấu bằng 0', async ({ page }) => {
+        await goToPromoQuote(page);
+        await page.locator('.content-header button:has-text("Add"), button[title="Add New Rule"]').first().click();
+        await page.waitForLoadState('domcontentloaded');
+        await page.locator('#rule_name').fill(`Zero Discount Rule ${Date.now()}`);
+        await page.locator('#rule_is_active').selectOption('1').catch(() => { });
+        await page.locator('#rule_website_ids option').first().evaluate((o: HTMLOptionElement) => { o.selected = true; }).catch(() => { });
+        await page.locator('#rule_customer_group_ids option').first().evaluate((o: HTMLOptionElement) => { o.selected = true; }).catch(() => { });
+        await page.locator('#rule_coupon_type').selectOption('2').catch(() => { });
+        await page.locator('#rule_coupon_code').fill(`ZERO${Date.now() % 10000}`);
+        await page.locator('#promo_quote_edit_tabs a:has-text("Actions"), .tabs a:has-text("Actions")').first().click();
+        await page.locator('#rule_discount_amount').fill('0');
+        await page.locator('button[title="Save"], button:has-text("Save")').first().click();
+        await page.waitForTimeout(2500);
+        await page.screenshot({ path: path.join(EVIDENCE_DIR, 'COUPON_MGT_DEF_03.png') });
+        await expect(page.locator('.messages .success-msg, .messages').first()).toContainText(/saved/i);
+    });
+
+    test('CART_MGT_DEF_05: [Shopping Cart] Nhập Mã bưu chính (Zip/Postcode) chứa toàn ký tự đặc biệt vẫn được chấp nhận và tính phí vận chuyển', async ({ page }) => {
+        await ensureProductInCart(page);
+        await page.locator('#country').selectOption('US');
+        await page.waitForTimeout(400);
+        await page.locator('#region_id').selectOption({ label: 'California' }).catch(() => { });
+        await page.locator('#postcode').fill('!@#$%');
+        await page.locator('button:has-text("Estimate"), button[title="Estimate"]').first().click();
+        await page.waitForTimeout(3000);
+        await page.screenshot({ path: path.join(EVIDENCE_DIR, 'CART_MGT_DEF_05.png') });
+        const shippingText = await page.locator('#co-shipping-method-form, .sp-methods').first().innerText();
+        expect(shippingText).toContain('$5.00');
+    });
+
 });
