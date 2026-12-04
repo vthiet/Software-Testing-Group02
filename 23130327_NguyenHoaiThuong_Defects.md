@@ -1,14 +1,13 @@
 # BÁO CÁO GHI NHẬN VÀ QUẢN LÝ LỖI (DEFECT REPORT)
-## ASSIGNMENT 09: DEFECT IDENTIFICATION & REPORTING
+## ASSIGNMENT 09 & 10: DEFECT IDENTIFICATION & REPORTING
 
 * **Môn học:** Kiểm thử phần mềm (Software Testing)
 * **Giảng viên hướng dẫn:** ThS. Trần Thị Thanh Nga
 * **Hệ thống kiểm thử (SUT):** Maho Commerce v1.9.4.5 (`https://demo.mahocommerce.com`)
 * **Nhóm thực hiện:** Group 02
 * **Sinh viên thực hiện:** Nguyễn Hoài Thương (MSSV: `23130327`)
-* **Trưởng nhóm / Phân công xử lý:** Võ Văn Thiết (MSSV: `23130314`)
-* **Ngày lập báo cáo:** 14/11/2026
-* **Trạng thái:** 12 Defects thực tế đã được kiểm thử, xác minh và lưu vết minh chứng
+* **Trưởng nhóm:** Võ Văn Thiết (MSSV: `23130314`)
+* **Trạng thái:** 10 Defects thực tế đã được kiểm thử, xác minh độc lập và lưu vết minh chứng
 
 ---
 
@@ -16,29 +15,27 @@
 
 | Name | Defect ID | Defect Title | Module / Function | Severity | Priority | Reproducibility | Evidence (Screenshot) | Defect Status |
 | :---: | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| Nguyen Hoai Thuong | **[SalesReports-DEF01]** | Không có validation cảnh báo khi Từ ngày lớn hơn Đến ngày (From Date > To Date) | Sales Reports | **Medium** | **P2** | Always | [`SalesReports-DEF01.png`](../../Envidence%20-%20Group%2002/23130327_NguyenHoaiThuong/SalesReports-DEF01.png) | `Open` |
-| Nguyen Hoai Thuong | **[SalesReports-DEF02]** | Nút Export không bị vô hiệu hóa khi click, cho phép Spam Click xuất nhiều file trùng lặp | Sales Reports | **Medium** | **P2** | Always | [`SalesReports-DEF02.png`](../../Envidence%20-%20Group%2002/23130327_NguyenHoaiThuong/SalesReports-DEF02.png) | `Open` |
-| Nguyen Hoai Thuong | **[SalesReports-DEF03]** | Cho phép lọc và truy vấn báo cáo doanh thu ở các mốc ngày trong tương lai (Năm 2030) | Sales Reports | **Low** | **P4** | Always | [`SalesReports-DEF03.png`](../../Envidence%20-%20Group%2002/23130327_NguyenHoaiThuong/SalesReports-DEF03.png) | `Open` |
-| Nguyen Hoai Thuong | **[SalesReports-DEF04]** | Mở trực tiếp liên kết Admin Report không có Secret Key bị huỷ phiên và đá ra Login không thông báo | Sales Reports | **Medium** | **P3** | Always | [`SalesReports-DEF04.png`](../../Envidence%20-%20Group%2002/23130327_NguyenHoaiThuong/SalesReports-DEF04.png) | `Open` |
-| Nguyen Hoai Thuong | **[CouponManagement-DEF01]** | Ô nhập mã giảm giá Storefront không tự động cắt khoảng trắng đầu/cuối (Trim whitespace) | Coupon Management | **High** | **P1** | Always | [`CouponManagement-DEF01.png`](../../Envidence%20-%20Group%2002/23130327_NguyenHoaiThuong/CouponManagement-DEF01.png) | `Open` |
-| Nguyen Hoai Thuong | **[CouponManagement-DEF02]** | Nút Apply Coupon thiếu cơ chế Debounce / Disable chống Spam Click liên tục | Coupon Management | **High** | **P2** | Always | [`CouponManagement-DEF02.png`](../../Envidence%20-%20Group%2002/23130327_NguyenHoaiThuong/CouponManagement-DEF02.png) | `Open` |
-| Nguyen Hoai Thuong | **[CouponManagement-DEF03]** | Không giới hạn độ dài tối đa (maxlength) trên thẻ input nhập Coupon ngoài Storefront | Coupon Management | **Medium** | **P3** | Always | [`CouponManagement-DEF03.png`](../../Envidence%20-%20Group%2002/23130327_NguyenHoaiThuong/CouponManagement-DEF03.png) | `Open` |
-| Nguyen Hoai Thuong | **[CouponManagement-DEF04]** | Admin cho phép cấu hình From Date lớn hơn To Date khi tạo quy tắc giảm giá giỏ hàng | Coupon Management | **High** | **P1** | Always | [`CouponManagement-DEF04.png`](../../Envidence%20-%20Group%2002/23130327_NguyenHoaiThuong/CouponManagement-DEF04.png) | `Open` |
-| Nguyen Hoai Thuong | **[ShoppingCart-DEF01]** | Cập nhật số lượng Qty là số âm hoặc ký tự chữ không hiển thị thông báo lỗi giải thích | Shopping Cart | **Medium** | **P2** | Always | [`ShoppingCart-DEF01.png`](../../Envidence%20-%20Group%2002/23130327_NguyenHoaiThuong/ShoppingCart-DEF01.png) | `Open` |
-| Nguyen Hoai Thuong | **[ShoppingCart-DEF02]** | Sửa số lượng Qty = 0 tự động xóa sản phẩm khỏi giỏ hàng mà không có hộp thoại xác nhận | Shopping Cart | **Medium** | **P2** | Always | [`ShoppingCart-DEF02.png`](../../Envidence%20-%20Group%2002/23130327_NguyenHoaiThuong/ShoppingCart-DEF02.png) | `Open` |
-| Nguyen Hoai Thuong | **[ShoppingCart-DEF03]** | Cập nhật số lượng vượt tồn kho báo lỗi nhưng ô input không tự động hoàn tác (revert) số lượng | Shopping Cart | **High** | **P1** | Always | [`ShoppingCart-DEF03.png`](../../Envidence%20-%20Group%2002/23130327_NguyenHoaiThuong/ShoppingCart-DEF03.png) | `Open` |
-| Nguyen Hoai Thuong | **[ShoppingCart-DEF04]** | Mở 2 Tab thay đổi giỏ hàng gây lệch tổng tiền hiển thị giữa trang giỏ hàng và trang thanh toán | Shopping Cart | **High** | **P1** | Always | [`ShoppingCart-DEF04.png`](../../Envidence%20-%20Group%2002/23130327_NguyenHoaiThuong/ShoppingCart-DEF04.png) | `Open` |
+| Nguyen Hoai Thuong | **SALES_RPT_DEF_01** | [Sales Reports] Không có validation cảnh báo khi Từ ngày lớn hơn Đến ngày (From Date > To Date) | Sales Reports | **Medium** | **P2** | Always | [`SalesReports-DEF01.png`](https://github.com/vthiet/group02-mahocommerce-testing/blob/23130327_NguyenHoaiThuong/Envidence%20-%20Group%2002/23130327_NguyenHoaiThuong/SalesReports-DEF01.png) | `Open` |
+| Nguyen Hoai Thuong | **SALES_RPT_DEF_02** | [Sales Reports] Nút Export không bị vô hiệu hóa khi click, cho phép Spam Click xuất nhiều file trùng lặp | Sales Reports | **Medium** | **P2** | Always | [`SalesReports-DEF02.png`](https://github.com/vthiet/group02-mahocommerce-testing/blob/23130327_NguyenHoaiThuong/Envidence%20-%20Group%2002/23130327_NguyenHoaiThuong/SalesReports-DEF02.png) | `Open` |
+| Nguyen Hoai Thuong | **SALES_RPT_DEF_03** | [Sales Reports] Cho phép lọc và truy vấn báo cáo doanh thu ở các mốc ngày trong tương lai (Năm 2030) | Sales Reports | **Low** | **P4** | Always | [`SalesReports-DEF03.png`](https://github.com/vthiet/group02-mahocommerce-testing/blob/23130327_NguyenHoaiThuong/Envidence%20-%20Group%2002/23130327_NguyenHoaiThuong/SalesReports-DEF03.png) | `Open` |
+| Nguyen Hoai Thuong | **SALES_RPT_DEF_04** | [Sales Reports] Mở trực tiếp liên kết Admin Report không có Secret Key bị huỷ phiên và đá ra Login không thông báo | Sales Reports | **Medium** | **P3** | Always | [`SalesReports-DEF04.png`](https://github.com/vthiet/group02-mahocommerce-testing/blob/23130327_NguyenHoaiThuong/Envidence%20-%20Group%2002/23130327_NguyenHoaiThuong/SalesReports-DEF04.png) | `Open` |
+| Nguyen Hoai Thuong | **COUPON_MGT_DEF_01** | [Coupon Management] Ô nhập mã giảm giá Storefront không tự động cắt khoảng trắng đầu/cuối (Trim whitespace) | Coupon Management | **High** | **P1** | Always | [`CouponManagement-DEF01.png`](https://github.com/vthiet/group02-mahocommerce-testing/blob/23130327_NguyenHoaiThuong/Envidence%20-%20Group%2002/23130327_NguyenHoaiThuong/CouponManagement-DEF01.png) | `Open` |
+| Nguyen Hoai Thuong | **COUPON_MGT_DEF_02** | [Coupon Management] Không giới hạn độ dài tối đa (maxlength) trên thẻ input nhập Coupon ngoài Storefront | Coupon Management | **Medium** | **P3** | Always | [`CouponManagement-DEF03.png`](https://github.com/vthiet/group02-mahocommerce-testing/blob/23130327_NguyenHoaiThuong/Envidence%20-%20Group%2002/23130327_NguyenHoaiThuong/CouponManagement-DEF03.png) | `Open` |
+| Nguyen Hoai Thuong | **CART_MGT_DEF_01** | [Shopping Cart] Cập nhật số lượng Qty là số âm hoặc ký tự chữ không hiển thị thông báo lỗi giải thích | Shopping Cart | **Medium** | **P2** | Always | [`ShoppingCart-DEF01.png`](https://github.com/vthiet/group02-mahocommerce-testing/blob/23130327_NguyenHoaiThuong/Envidence%20-%20Group%2002/23130327_NguyenHoaiThuong/ShoppingCart-DEF01.png) | `Open` |
+| Nguyen Hoai Thuong | **CART_MGT_DEF_02** | [Shopping Cart] Sửa số lượng Qty = 0 tự động xóa sản phẩm khỏi giỏ hàng mà không có hộp thoại xác nhận | Shopping Cart | **Medium** | **P2** | Always | [`ShoppingCart-DEF02.png`](https://github.com/vthiet/group02-mahocommerce-testing/blob/23130327_NguyenHoaiThuong/Envidence%20-%20Group%2002/23130327_NguyenHoaiThuong/ShoppingCart-DEF02.png) | `Open` |
+| Nguyen Hoai Thuong | **CART_MGT_DEF_03** | [Shopping Cart] Cập nhật số lượng vượt tồn kho báo lỗi nhưng ô input không tự động hoàn tác (revert) số lượng | Shopping Cart | **High** | **P1** | Always | [`ShoppingCart-DEF03.png`](https://github.com/vthiet/group02-mahocommerce-testing/blob/23130327_NguyenHoaiThuong/Envidence%20-%20Group%2002/23130327_NguyenHoaiThuong/ShoppingCart-DEF03.png) | `Open` |
+| Nguyen Hoai Thuong | **CART_MGT_DEF_04** | [Shopping Cart] Mở 2 Tab thay đổi giỏ hàng gây lệch tổng tiền hiển thị giữa trang giỏ hàng và trang thanh toán | Shopping Cart | **High** | **P1** | Always | [`ShoppingCart-DEF04.png`](https://github.com/vthiet/group02-mahocommerce-testing/blob/23130327_NguyenHoaiThuong/Envidence%20-%20Group%2002/23130327_NguyenHoaiThuong/ShoppingCart-DEF04.png) | `Open` |
 
 ---
 
-## 2. CHI TIẾT 12 DEFECTS THỰC TẾ (DETAILED DEFECT SPECIFICATIONS)
+## 2. CHI TIẾT 10 DEFECTS THỰC TẾ (DETAILED DEFECT SPECIFICATIONS)
 
-### [SalesReports-DEF01]: Không có validation cảnh báo khi Từ ngày lớn hơn Đến ngày (From Date > To Date)
+### SALES_RPT_DEF_01: [Sales Reports] Không có validation cảnh báo khi Từ ngày lớn hơn Đến ngày (From Date > To Date)
 
 * **Module / Function:** `Sales Reports`
 * **Reported By:** Nguyen Hoai Thuong | **Status:** `Open`
 * **Severity:** **Medium** | **Priority:** **P2** | **Reproducibility:** `Always`
-* **Minh chứng (Evidence):** [`SalesReports-DEF01.png`](../../Envidence%20-%20Group%2002/23130327_NguyenHoaiThuong/SalesReports-DEF01.png)
+* **Minh chứng (Evidence):** [`SalesReports-DEF01.png`](https://github.com/vthiet/group02-mahocommerce-testing/blob/23130327_NguyenHoaiThuong/Envidence%20-%20Group%2002/23130327_NguyenHoaiThuong/SalesReports-DEF01.png)
 
 | Thuộc tính | Chi tiết mô tả |
 | :--- | :--- |
@@ -51,12 +48,12 @@
 
 ---
 
-### [SalesReports-DEF02]: Nút Export không bị vô hiệu hóa khi click, cho phép Spam Click xuất nhiều file trùng lặp
+### SALES_RPT_DEF_02: [Sales Reports] Nút Export không bị vô hiệu hóa khi click, cho phép Spam Click xuất nhiều file trùng lặp
 
 * **Module / Function:** `Sales Reports`
 * **Reported By:** Nguyen Hoai Thuong | **Status:** `Open`
 * **Severity:** **Medium** | **Priority:** **P2** | **Reproducibility:** `Always`
-* **Minh chứng (Evidence):** [`SalesReports-DEF02.png`](../../Envidence%20-%20Group%2002/23130327_NguyenHoaiThuong/SalesReports-DEF02.png)
+* **Minh chứng (Evidence):** [`SalesReports-DEF02.png`](https://github.com/vthiet/group02-mahocommerce-testing/blob/23130327_NguyenHoaiThuong/Envidence%20-%20Group%2002/23130327_NguyenHoaiThuong/SalesReports-DEF02.png)
 
 | Thuộc tính | Chi tiết mô tả |
 | :--- | :--- |
@@ -69,12 +66,12 @@
 
 ---
 
-### [SalesReports-DEF03]: Cho phép lọc và truy vấn báo cáo doanh thu ở các mốc ngày trong tương lai (Năm 2030)
+### SALES_RPT_DEF_03: [Sales Reports] Cho phép lọc và truy vấn báo cáo doanh thu ở các mốc ngày trong tương lai (Năm 2030)
 
 * **Module / Function:** `Sales Reports`
 * **Reported By:** Nguyen Hoai Thuong | **Status:** `Open`
 * **Severity:** **Low** | **Priority:** **P4** | **Reproducibility:** `Always`
-* **Minh chứng (Evidence):** [`SalesReports-DEF03.png`](../../Envidence%20-%20Group%2002/23130327_NguyenHoaiThuong/SalesReports-DEF03.png)
+* **Minh chứng (Evidence):** [`SalesReports-DEF03.png`](https://github.com/vthiet/group02-mahocommerce-testing/blob/23130327_NguyenHoaiThuong/Envidence%20-%20Group%2002/23130327_NguyenHoaiThuong/SalesReports-DEF03.png)
 
 | Thuộc tính | Chi tiết mô tả |
 | :--- | :--- |
@@ -87,12 +84,12 @@
 
 ---
 
-### [SalesReports-DEF04]: Mở trực tiếp liên kết Admin Report không có Secret Key bị huỷ phiên và đá ra Login không thông báo
+### SALES_RPT_DEF_04: [Sales Reports] Mở trực tiếp liên kết Admin Report không có Secret Key bị huỷ phiên và đá ra Login không thông báo
 
 * **Module / Function:** `Sales Reports`
 * **Reported By:** Nguyen Hoai Thuong | **Status:** `Open`
 * **Severity:** **Medium** | **Priority:** **P3** | **Reproducibility:** `Always`
-* **Minh chứng (Evidence):** [`SalesReports-DEF04.png`](../../Envidence%20-%20Group%2002/23130327_NguyenHoaiThuong/SalesReports-DEF04.png)
+* **Minh chứng (Evidence):** [`SalesReports-DEF04.png`](https://github.com/vthiet/group02-mahocommerce-testing/blob/23130327_NguyenHoaiThuong/Envidence%20-%20Group%2002/23130327_NguyenHoaiThuong/SalesReports-DEF04.png)
 
 | Thuộc tính | Chi tiết mô tả |
 | :--- | :--- |
@@ -105,48 +102,30 @@
 
 ---
 
-### [CouponManagement-DEF01]: Ô nhập mã giảm giá Storefront không tự động cắt khoảng trắng đầu/cuối (Trim whitespace)
+### COUPON_MGT_DEF_01: [Coupon Management] Ô nhập mã giảm giá Storefront không tự động cắt khoảng trắng đầu/cuối (Trim whitespace)
 
 * **Module / Function:** `Coupon Management`
 * **Reported By:** Nguyen Hoai Thuong | **Status:** `Open`
 * **Severity:** **High** | **Priority:** **P1** | **Reproducibility:** `Always`
-* **Minh chứng (Evidence):** [`CouponManagement-DEF01.png`](../../Envidence%20-%20Group%2002/23130327_NguyenHoaiThuong/CouponManagement-DEF01.png)
+* **Minh chứng (Evidence):** [`CouponManagement-DEF01.png`](https://github.com/vthiet/group02-mahocommerce-testing/blob/23130327_NguyenHoaiThuong/Envidence%20-%20Group%2002/23130327_NguyenHoaiThuong/CouponManagement-DEF01.png)
 
 | Thuộc tính | Chi tiết mô tả |
 | :--- | :--- |
 | **Defect Description** | Khi khách hàng copy mã giảm giá vô tình dính khoảng trắng ở đầu hoặc cuối chuỗi, hệ thống không tự động trim mà gửi nguyên chuỗi có dấu cách lên server và từ chối mã hợp lệ. |
-| **Preconditions** | Giỏ hàng có sản phẩm mẫu. |
-| **Steps to Reproduce** | 1. Vào giỏ hàng /checkout/cart/.<br>2. Tại ô Discount Codes, nhập mã: '   DISCOUNT10   '.<br>3. Bấm nút [Apply]. |
-| **Test Data / Input** | Mã coupon: '   DISCOUNT10   ' (có 3 dấu cách trước và sau) |
-| **Expected Result** | Hệ thống tự động cắt bỏ khoảng trắng thừa (trim) và xác thực mã theo giá trị gốc 'DISCOUNT10'. |
-| **Actual Result** | **Hệ thống giữ nguyên khoảng trắng và báo lỗi: 'Promo code "   DISCOUNT10   " is not valid.'** |
+| **Preconditions** | Đã cấu hình sẵn mã giảm giá hợp lệ (TESTSALE10 / DISCOUNT10) ở trạng thái Active trong Admin; Giỏ hàng có sản phẩm mẫu. |
+| **Steps to Reproduce** | 1. Vào giỏ hàng /checkout/cart/.<br>2. Tại ô Discount Codes, nhập mã hợp lệ có khoảng trắng hai đầu: '   TESTSALE10   '.<br>3. Bấm nút [Apply]. |
+| **Test Data / Input** | Mã coupon: '   TESTSALE10   ' (có 3 dấu cách trước và sau) |
+| **Expected Result** | Hệ thống tự động cắt bỏ khoảng trắng thừa (trim) và xác thực mã theo giá trị gốc 'TESTSALE10'. |
+| **Actual Result** | **Hệ thống giữ nguyên khoảng trắng và báo lỗi: 'Promo code "   TESTSALE10   " is not valid.'** |
 
 ---
 
-### [CouponManagement-DEF02]: Nút Apply Coupon thiếu cơ chế Debounce / Disable chống Spam Click liên tục
-
-* **Module / Function:** `Coupon Management`
-* **Reported By:** Nguyen Hoai Thuong | **Status:** `Open`
-* **Severity:** **High** | **Priority:** **P2** | **Reproducibility:** `Always`
-* **Minh chứng (Evidence):** [`CouponManagement-DEF02.png`](../../Envidence%20-%20Group%2002/23130327_NguyenHoaiThuong/CouponManagement-DEF02.png)
-
-| Thuộc tính | Chi tiết mô tả |
-| :--- | :--- |
-| **Defect Description** | Nút Apply Coupon ngoài giỏ hàng không bị khóa khi đang gửi request, người dùng click liên tục làm phát sinh nhiều request AJAX đồng thời tới server gây xung đột trạng thái session. |
-| **Preconditions** | Giỏ hàng có sản phẩm. |
-| **Steps to Reproduce** | 1. Nhập mã bất kỳ vào ô Discount Codes.<br>2. Bấm liên tiếp 3-4 lần thật nhanh vào nút [Apply]. |
-| **Test Data / Input** | Mã: 'TESTCODE'<br>Spam click 3 lần |
-| **Expected Result** | Nút Apply phải bị disabled ngay sau cú click đầu tiên cho đến khi server phản hồi AJAX xong. |
-| **Actual Result** | **Nút Apply vẫn click được liên tục, gửi nhiều request AJAX couponPost đồng thời gây chớp nháy giao diện và nguy cơ race condition.** |
-
----
-
-### [CouponManagement-DEF03]: Không giới hạn độ dài tối đa (maxlength) trên thẻ input nhập Coupon ngoài Storefront
+### COUPON_MGT_DEF_02: [Coupon Management] Không giới hạn độ dài tối đa (maxlength) trên thẻ input nhập Coupon ngoài Storefront
 
 * **Module / Function:** `Coupon Management`
 * **Reported By:** Nguyen Hoai Thuong | **Status:** `Open`
 * **Severity:** **Medium** | **Priority:** **P3** | **Reproducibility:** `Always`
-* **Minh chứng (Evidence):** [`CouponManagement-DEF03.png`](../../Envidence%20-%20Group%2002/23130327_NguyenHoaiThuong/CouponManagement-DEF03.png)
+* **Minh chứng (Evidence):** [`CouponManagement-DEF03.png`](https://github.com/vthiet/group02-mahocommerce-testing/blob/23130327_NguyenHoaiThuong/Envidence%20-%20Group%2002/23130327_NguyenHoaiThuong/CouponManagement-DEF03.png)
 
 | Thuộc tính | Chi tiết mô tả |
 | :--- | :--- |
@@ -159,30 +138,12 @@
 
 ---
 
-### [CouponManagement-DEF04]: Admin cho phép cấu hình From Date lớn hơn To Date khi tạo quy tắc giảm giá giỏ hàng
-
-* **Module / Function:** `Coupon Management`
-* **Reported By:** Nguyen Hoai Thuong | **Status:** `Open`
-* **Severity:** **High** | **Priority:** **P1** | **Reproducibility:** `Always`
-* **Minh chứng (Evidence):** [`CouponManagement-DEF04.png`](../../Envidence%20-%20Group%2002/23130327_NguyenHoaiThuong/CouponManagement-DEF04.png)
-
-| Thuộc tính | Chi tiết mô tả |
-| :--- | :--- |
-| **Defect Description** | Trong form Add New Rule của Shopping Cart Price Rules, hệ thống cho phép lưu quy tắc có From Date lớn hơn To Date mà không validate chặn ở form, tạo ra quy tắc hỏng trong cơ sở dữ liệu. |
-| **Preconditions** | Đã đăng nhập Admin. |
-| **Steps to Reproduce** | 1. Vào Promotions > Shopping Cart Price Rules > Add New Rule.<br>2. Điền Rule Name, Coupon Code.<br>3. Chọn From Date: 31/12/2026, To Date: 01/01/2026.<br>4. Bấm [Save]. |
-| **Test Data / Input** | From Date: 31/12/2026<br>To Date: 01/01/2026 |
-| **Expected Result** | Form phải validate và báo lỗi 'To Date must be greater than or equal to From Date', không cho phép lưu form. |
-| **Actual Result** | **Form lưu thành công và hiển thị thông báo 'The rule has been saved.', tạo ra quy tắc bị nghịch đảo ngày hiệu lực.** |
-
----
-
-### [ShoppingCart-DEF01]: Cập nhật số lượng Qty là số âm hoặc ký tự chữ không hiển thị thông báo lỗi giải thích
+### CART_MGT_DEF_01: [Shopping Cart] Cập nhật số lượng Qty là số âm hoặc ký tự chữ không hiển thị thông báo lỗi giải thích
 
 * **Module / Function:** `Shopping Cart`
 * **Reported By:** Nguyen Hoai Thuong | **Status:** `Open`
 * **Severity:** **Medium** | **Priority:** **P2** | **Reproducibility:** `Always`
-* **Minh chứng (Evidence):** [`ShoppingCart-DEF01.png`](../../Envidence%20-%20Group%2002/23130327_NguyenHoaiThuong/ShoppingCart-DEF01.png)
+* **Minh chứng (Evidence):** [`ShoppingCart-DEF01.png`](https://github.com/vthiet/group02-mahocommerce-testing/blob/23130327_NguyenHoaiThuong/Envidence%20-%20Group%2002/23130327_NguyenHoaiThuong/ShoppingCart-DEF01.png)
 
 | Thuộc tính | Chi tiết mô tả |
 | :--- | :--- |
@@ -195,12 +156,12 @@
 
 ---
 
-### [ShoppingCart-DEF02]: Sửa số lượng Qty = 0 tự động xóa sản phẩm khỏi giỏ hàng mà không có hộp thoại xác nhận
+### CART_MGT_DEF_02: [Shopping Cart] Sửa số lượng Qty = 0 tự động xóa sản phẩm khỏi giỏ hàng mà không có hộp thoại xác nhận
 
 * **Module / Function:** `Shopping Cart`
 * **Reported By:** Nguyen Hoai Thuong | **Status:** `Open`
 * **Severity:** **Medium** | **Priority:** **P2** | **Reproducibility:** `Always`
-* **Minh chứng (Evidence):** [`ShoppingCart-DEF02.png`](../../Envidence%20-%20Group%2002/23130327_NguyenHoaiThuong/ShoppingCart-DEF02.png)
+* **Minh chứng (Evidence):** [`ShoppingCart-DEF02.png`](https://github.com/vthiet/group02-mahocommerce-testing/blob/23130327_NguyenHoaiThuong/Envidence%20-%20Group%2002/23130327_NguyenHoaiThuong/ShoppingCart-DEF02.png)
 
 | Thuộc tính | Chi tiết mô tả |
 | :--- | :--- |
@@ -213,12 +174,12 @@
 
 ---
 
-### [ShoppingCart-DEF03]: Cập nhật số lượng vượt tồn kho báo lỗi nhưng ô input không tự động hoàn tác (revert) số lượng
+### CART_MGT_DEF_03: [Shopping Cart] Cập nhật số lượng vượt tồn kho báo lỗi nhưng ô input không tự động hoàn tác (revert) số lượng
 
 * **Module / Function:** `Shopping Cart`
 * **Reported By:** Nguyen Hoai Thuong | **Status:** `Open`
 * **Severity:** **High** | **Priority:** **P1** | **Reproducibility:** `Always`
-* **Minh chứng (Evidence):** [`ShoppingCart-DEF03.png`](../../Envidence%20-%20Group%2002/23130327_NguyenHoaiThuong/ShoppingCart-DEF03.png)
+* **Minh chứng (Evidence):** [`ShoppingCart-DEF03.png`](https://github.com/vthiet/group02-mahocommerce-testing/blob/23130327_NguyenHoaiThuong/Envidence%20-%20Group%2002/23130327_NguyenHoaiThuong/ShoppingCart-DEF03.png)
 
 | Thuộc tính | Chi tiết mô tả |
 | :--- | :--- |
@@ -231,12 +192,12 @@
 
 ---
 
-### [ShoppingCart-DEF04]: Mở 2 Tab thay đổi giỏ hàng gây lệch tổng tiền hiển thị giữa trang giỏ hàng và trang thanh toán
+### CART_MGT_DEF_04: [Shopping Cart] Mở 2 Tab thay đổi giỏ hàng gây lệch tổng tiền hiển thị giữa trang giỏ hàng và trang thanh toán
 
 * **Module / Function:** `Shopping Cart`
 * **Reported By:** Nguyen Hoai Thuong | **Status:** `Open`
 * **Severity:** **High** | **Priority:** **P1** | **Reproducibility:** `Always`
-* **Minh chứng (Evidence):** [`ShoppingCart-DEF04.png`](../../Envidence%20-%20Group%2002/23130327_NguyenHoaiThuong/ShoppingCart-DEF04.png)
+* **Minh chứng (Evidence):** [`ShoppingCart-DEF04.png`](https://github.com/vthiet/group02-mahocommerce-testing/blob/23130327_NguyenHoaiThuong/Envidence%20-%20Group%2002/23130327_NguyenHoaiThuong/ShoppingCart-DEF04.png)
 
 | Thuộc tính | Chi tiết mô tả |
 | :--- | :--- |
@@ -249,23 +210,3 @@
 
 ---
 
-## 3. THỐNG KÊ VÀ PHÂN BỐ LỖI (DEFECT METRICS)
-
-### Phân bố theo Phân hệ chức năng
-* **Sales Reports:** 4 Defects (33.3%)
-* **Coupon Management:** 4 Defects (33.3%)
-* **Shopping Cart:** 4 Defects (33.3%)
-* **Tổng cộng:** **12 Defects thực tế** (Vượt yêu cầu $\ge 10$ defects của Assignment 09)
-
-### Phân bố theo Mức độ nghiêm trọng (Severity)
-* **High / Major:** 4 Defects (Chiếm 33.3% - Tác động lớn đến luồng mua sắm & doanh thu)
-* **Medium:** 7 Defects (Chiếm 58.3% - Lỗi validation, thiếu confirm dialog, spam click)
-* **Low:** 1 Defect (Chiếm 8.4% - Lọc dữ liệu năm tương lai)
-
-### Kịch bản tự động hóa xác minh (Automation Script)
-Toàn bộ 12 lỗi trên đều đã được viết kịch bản tự động hóa bằng **Playwright TypeScript** tại:
-* [`Automation Testing Project - Group 02/tests/23130327_NguyenHoaiThuong/defects-verification.spec.ts`](./tests/23130327_NguyenHoaiThuong/defects-verification.spec.ts)
-* Lệnh chạy tự động:
-  ```bash
-  npx playwright test tests/23130327_NguyenHoaiThuong/defects-verification.spec.ts --project=chromium
-  ```

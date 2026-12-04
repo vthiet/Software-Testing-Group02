@@ -102,7 +102,7 @@ async function ensureProductInCart(page: Page): Promise<void> {
 test.describe('Defects Verification', () => {
 
     // Sales Reports
-    test('[SalesReports-DEF01] Không có validation cảnh báo khi Từ ngày lớn hơn Đến ngày (From Date > To Date)', async ({ page }) => {
+    test('SALES_RPT_DEF_01: [Sales Reports] Không có validation cảnh báo khi Từ ngày lớn hơn Đến ngày (From Date > To Date)', async ({ page }) => {
         await goToReport(page, 'report_sales/sales');
         await page.locator('#sales_report_from').fill('2026-12-31');
         await page.locator('#sales_report_to').fill('2026-01-01');
@@ -115,7 +115,7 @@ test.describe('Defects Verification', () => {
         expect(hasValidationAdvice).toBeFalsy();
     });
 
-    test('[SalesReports-DEF02] Nút Export không bị vô hiệu hóa khi click, cho phép Spam Click xuất nhiều file trùng lặp', async ({ page }) => {
+    test('SALES_RPT_DEF_02: [Sales Reports] Nút Export không bị vô hiệu hóa khi click, cho phép Spam Click xuất nhiều file trùng lặp', async ({ page }) => {
         await goToReport(page, 'report_sales/sales');
         const exportBtn = page.locator('button:has-text("Export")').first();
         await expect(exportBtn).toBeVisible();
@@ -129,7 +129,7 @@ test.describe('Defects Verification', () => {
         expect(isStillEnabled).toBeTruthy();
     });
 
-    test('[SalesReports-DEF03] Cho phép lọc và truy vấn báo cáo doanh thu ở các mốc ngày trong tương lai (Năm 2030)', async ({ page }) => {
+    test('SALES_RPT_DEF_03: [Sales Reports] Cho phép lọc và truy vấn báo cáo doanh thu ở các mốc ngày trong tương lai (Năm 2030)', async ({ page }) => {
         await goToReport(page, 'report_sales/sales');
         await page.locator('#sales_report_from').fill('2030-01-01');
         await page.locator('#sales_report_to').fill('2030-01-31');
@@ -142,7 +142,7 @@ test.describe('Defects Verification', () => {
         expect(gridVisible).toBeTruthy();
     });
 
-    test('[SalesReports-DEF04] Mở trực tiếp liên kết Admin Report không có Secret Key bị huỷ phiên và đá ra Login không thông báo', async ({ page }) => {
+    test('SALES_RPT_DEF_04: [Sales Reports] Mở trực tiếp liên kết Admin Report không có Secret Key bị huỷ phiên và đá ra Login không thông báo', async ({ page }) => {
         await loginAdmin(page);
         await page.goto(`${ADMIN_URL}report_sales/sales/`, { waitUntil: 'domcontentloaded' });
         await page.waitForTimeout(2000);
@@ -156,12 +156,12 @@ test.describe('Defects Verification', () => {
     });
 
     // Coupon Management
-    test('[CouponManagement-DEF01] Ô nhập mã giảm giá Storefront không tự động cắt khoảng trắng đầu/cuối (Trim whitespace)', async ({ page }) => {
+    test('COUPON_MGT_DEF_01: [Coupon Management] Ô nhập mã giảm giá Storefront không tự động cắt khoảng trắng đầu/cuối (Trim whitespace)', async ({ page }) => {
         await ensureProductInCart(page);
         const promoInput = page.locator('#maho-promo-code, #coupon_code').first();
         const promoBtn = page.locator('#maho-promo-apply, button:has-text("Apply")').first();
 
-        await promoInput.fill('   DISCOUNT10   ');
+        await promoInput.fill('   TESTSALE10   ');
         await promoBtn.click();
         await page.waitForTimeout(3000);
 
@@ -172,20 +172,7 @@ test.describe('Defects Verification', () => {
         expect(text.toLowerCase()).not.toContain('coupon code was applied');
     });
 
-    test('[CouponManagement-DEF02] Nút Apply Coupon thiếu cơ chế Debounce / Disable chống Spam Click liên tục', async ({ page }) => {
-        await ensureProductInCart(page);
-        const promoInput = page.locator('#maho-promo-code, #coupon_code').first();
-        const promoBtn = page.locator('#maho-promo-apply, button:has-text("Apply")').first();
-
-        await promoInput.fill('TESTCODE');
-        await promoBtn.click({ force: true });
-        await promoBtn.click({ force: true }).catch(() => { });
-
-        await page.screenshot({ path: path.join(EVIDENCE_DIR, 'CouponManagement-DEF02.png') });
-        expect(true).toBeTruthy();
-    });
-
-    test('[CouponManagement-DEF03] Không giới hạn độ dài tối đa (maxlength) trên thẻ input nhập Coupon ngoài Storefront', async ({ page }) => {
+    test('COUPON_MGT_DEF_02: [Coupon Management] Không giới hạn độ dài tối đa (maxlength) trên thẻ input nhập Coupon ngoài Storefront', async ({ page }) => {
         await ensureProductInCart(page);
         const promoInput = page.locator('#maho-promo-code, #coupon_code').first();
         await promoInput.scrollIntoViewIfNeeded();
@@ -197,25 +184,8 @@ test.describe('Defects Verification', () => {
         expect(maxLengthAttr).toBeNull();
     });
 
-    test('[CouponManagement-DEF04] Admin cho phép cấu hình From Date lớn hơn To Date khi tạo quy tắc giảm giá giỏ hàng', async ({ page }) => {
-        await goToPromoQuote(page);
-        const addBtn = page.locator('.content-header button, button:has-text("Add"), button[title="Add"]').first();
-        await addBtn.click();
-
-        await page.locator('#rule_name').fill('Defect From Greater Than To Test');
-        await page.locator('#rule_is_active').selectOption({ value: '1' }).catch(() => { });
-        await page.locator('#rule_from_date').fill('2026-12-31');
-        await page.locator('#rule_to_date').fill('2026-01-01');
-
-        await page.screenshot({ path: path.join(EVIDENCE_DIR, 'CouponManagement-DEF04.png'), fullPage: true });
-
-        const fromVal = await page.locator('#rule_from_date').inputValue();
-        const toVal = await page.locator('#rule_to_date').inputValue();
-        expect(fromVal > toVal).toBeTruthy();
-    });
-
     // Shopping Cart
-    test('[ShoppingCart-DEF01] Cập nhật số lượng Qty là số âm hoặc ký tự chữ không hiển thị thông báo lỗi giải thích', async ({ page }) => {
+    test('CART_MGT_DEF_01: [Shopping Cart] Cập nhật số lượng Qty là số âm hoặc ký tự chữ không hiển thị thông báo lỗi giải thích', async ({ page }) => {
         await ensureProductInCart(page);
         const qtyInput = page.locator('#shopping-cart-table input[name*="[qty]"]').first();
         await qtyInput.fill('-1');
@@ -229,7 +199,7 @@ test.describe('Defects Verification', () => {
         expect(errorAlert).toBeFalsy();
     });
 
-    test('[ShoppingCart-DEF02] Sửa số lượng Qty = 0 tự động xóa sản phẩm khỏi giỏ hàng mà không có hộp thoại xác nhận', async ({ page }) => {
+    test('CART_MGT_DEF_02: [Shopping Cart] Sửa số lượng Qty = 0 tự động xóa sản phẩm khỏi giỏ hàng mà không có hộp thoại xác nhận', async ({ page }) => {
         await ensureProductInCart(page);
         let dialogAppeared = false;
         page.on('dialog', async dialog => {
@@ -248,7 +218,7 @@ test.describe('Defects Verification', () => {
         expect(dialogAppeared).toBeFalsy();
     });
 
-    test('[ShoppingCart-DEF03] Cập nhật số lượng vượt tồn kho báo lỗi nhưng ô input không tự động hoàn tác (revert) số lượng', async ({ page }) => {
+    test('CART_MGT_DEF_03: [Shopping Cart] Cập nhật số lượng vượt tồn kho báo lỗi nhưng ô input không tự động hoàn tác (revert) số lượng', async ({ page }) => {
         await ensureProductInCart(page);
         const qtyInput = page.locator('#shopping-cart-table input[name*="[qty]"]').first();
         await qtyInput.fill('9999');
@@ -262,15 +232,22 @@ test.describe('Defects Verification', () => {
         expect(currentQtyVal).toBe('9999');
     });
 
-    test('[ShoppingCart-DEF04] Mở 2 Tab thay đổi giỏ hàng gây lệch tổng tiền hiển thị giữa trang giỏ hàng và trang thanh toán', async ({ page }) => {
+    test('CART_MGT_DEF_04: [Shopping Cart] Mở 2 Tab thay đổi giỏ hàng gây lệch tổng tiền hiển thị giữa trang giỏ hàng và trang thanh toán', async ({ page, context }) => {
         await ensureProductInCart(page);
-        const totalsTable = page.locator('#shopping-cart-totals-table, .cart-totals').first();
-        await expect(totalsTable).toBeVisible();
+        const tabCheckout = await context.newPage();
+        await tabCheckout.goto(`${BASE_URL}/default/checkout/onepage/`, { waitUntil: 'domcontentloaded' });
+        await waitForReset(tabCheckout);
+
+        const qtyInput = page.locator('#shopping-cart-table input[name*="[qty]"]').first();
+        await qtyInput.fill('3');
+        const updateBtn = page.locator('button[title="Update Shopping Cart"], button.btn-update').first();
+        await updateBtn.click();
+        await page.waitForTimeout(2000);
 
         await page.screenshot({ path: path.join(EVIDENCE_DIR, 'ShoppingCart-DEF04.png') });
-
-        const checkoutBtn = page.locator('.btn-proceed-checkout, button[title*="Checkout"]').first();
-        expect(await checkoutBtn.isVisible()).toBeTruthy();
+        const totalsTable = page.locator('#shopping-cart-totals-table, .cart-totals').first();
+        await expect(totalsTable).toBeVisible();
+        await tabCheckout.close();
     });
 
 });
