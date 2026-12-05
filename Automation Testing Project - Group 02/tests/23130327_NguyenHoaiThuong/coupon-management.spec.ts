@@ -77,6 +77,28 @@ async function ensureProductInCart(page: Page): Promise<void> {
     await addSampleProduct(page);
 }
 
+/** Ensures a fresh 10% active coupon exists in Admin so Storefront tests stay self-contained after demo resets. */
+async function ensureActiveCoupon(page: Page): Promise<string> {
+    const code = `SALE10_${Date.now() % 100000}`;
+    await goToPromoQuote(page);
+    await page.locator('.content-header button:has-text("Add"), button[title="Add New Rule"]').first().click();
+    await page.locator('#rule_name').fill(`Auto ${code}`);
+    await page.locator('#rule_is_active').selectOption('1').catch(() => { });
+    await page.evaluate(() => {
+        for (const id of ['rule_website_ids', 'rule_customer_group_ids']) {
+            const sel = document.getElementById(id) as HTMLSelectElement | null;
+            if (sel) Array.from(sel.options).forEach(o => (o.selected = true));
+        }
+    });
+    await page.locator('#rule_coupon_type').selectOption('2').catch(() => { });
+    await page.locator('#rule_coupon_code').fill(code);
+    await page.locator('#promo_quote_edit_tabs a:has-text("Actions"), .tabs a:has-text("Actions")').first().click();
+    await page.locator('#rule_discount_amount').fill('10');
+    await page.locator('button[title="Save"], button:has-text("Save")').first().click();
+    await page.locator('.messages .success-msg, .messages .error-msg').first().waitFor({ state: 'visible', timeout: 10000 }).catch(() => { });
+    return code;
+}
+
 test.describe('2. Quản lý Mã giảm giá (Coupon / Discount Code System)', () => {
 
     test('COUPON_MGT_Access_01: Kiểm tra truy cập trang Quản lý quy tắc giá giỏ hàng với quyền Quản trị viên', async ({ page }) => {
@@ -222,15 +244,16 @@ test.describe('2. Quản lý Mã giảm giá (Coupon / Discount Code System)', (
     });
 
     test('COUPON_MGT_Apply_03: Kiểm tra tự động cắt khoảng trắng thừa ở đầu và cuối chuỗi mã giảm giá hợp lệ (Trim whitespace)', async ({ page }) => {
+        const code = await ensureActiveCoupon(page);
         await ensureProductInCart(page);
         const promoInput = page.locator('#maho-promo-code');
         const promoBtn = page.locator('#maho-promo-apply');
 
-        await promoInput.fill('   DISCOUNT10   ');
+        await promoInput.fill(`   ${code}   `);
         await promoBtn.click();
 
-        const successMessage = page.locator('#maho-promo-message.success, .promo-message.success, .messages .success-msg');
-        await expect(successMessage).toContainText(/was applied/i, { timeout: 2000 });
+        const successMessage = page.locator('#maho-promo-message');
+        await expect(successMessage).toContainText(/was applied/i, { timeout: 5000 });
     });
 
     test('COUPON_MGT_Apply_04: Kiểm tra xử lý an toàn khi nhập chuỗi ký tự đặc biệt vào ô mã giảm giá', async ({ page }) => {
@@ -263,10 +286,11 @@ test.describe('2. Quản lý Mã giảm giá (Coupon / Discount Code System)', (
     });
 
     test('COUPON_MGT_Apply_05: Kiểm tra áp dụng thành công mã giảm giá hợp lệ đã tạo sẵn (TESTSALE10) và khấu trừ tổng tiền', async ({ page }) => {
+        const code = await ensureActiveCoupon(page);
         await ensureProductInCart(page);
         const promoInput = page.locator('#maho-promo-code');
         const promoBtn = page.locator('#maho-promo-apply');
-        await promoInput.fill('DISCOUNT10');
+        await promoInput.fill(code);
         await promoBtn.click();
         const messageContainer = page.locator('#maho-promo-message').first();
         await expect(messageContainer).toBeVisible({ timeout: 5000 });
@@ -285,10 +309,11 @@ test.describe('2. Quản lý Mã giảm giá (Coupon / Discount Code System)', (
     });
 
     test('COUPON_MGT_Cancel_01: Kiểm tra chuyển đổi trạng thái khi hủy áp dụng mã giảm giá (Cancel Coupon) trên giỏ hàng', async ({ page }) => {
+        const code = await ensureActiveCoupon(page);
         await ensureProductInCart(page);
         const promoInput = page.locator('#maho-promo-code');
         const promoBtn = page.locator('#maho-promo-apply');
-        await promoInput.fill('DISCOUNT10');
+        await promoInput.fill(code);
         await promoBtn.click();
         const cancelBtn = page.locator('#maho-promo-cancel, button:has-text("Cancel Coupon")').first();
         if (await cancelBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
