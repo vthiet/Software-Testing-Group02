@@ -231,12 +231,14 @@ test.describe('3. Quản lý Giỏ hàng (Shopping Cart Management)', () => {
 
     test('CART_MGT_Estimate_05: Kiểm tra xử lý khi nhập ký tự đặc biệt và chuỗi vượt biên độ dài vào ô Mã bưu chính', async ({ page }) => {
         await ensureProductInCart(page);
-        const postcode = page.locator('#postcode');
-        if (await postcode.isVisible().catch(() => false)) {
-            await postcode.fill('!@#$%^&*()_123456789012345');
-            await page.locator('button:has-text("Estimate")').first().click();
-        }
-        await expect(page.locator('body')).toBeVisible();
+        await page.locator('#country').selectOption('US');
+        await page.waitForTimeout(300);
+        await page.locator('#region_id').selectOption({ label: 'California' }).catch(() => { });
+        await page.locator('#postcode').fill('!@#$%^&*()_123456789012345');
+        const estimateBtn = page.locator('button:has-text("Estimate"), button[title="Estimate"]').first();
+        await estimateBtn.scrollIntoViewIfNeeded();
+        await estimateBtn.evaluate((el: HTMLElement) => el.click());
+        await expect(page.locator('.validation-advice, .error-msg, .messages .error-msg')).toBeVisible({ timeout: 2500 });
     });
 
     test('CART_MGT_DecTbl_01: Kiểm tra Bảng quyết định: Địa chỉ hợp lệ kết hợp Đã chọn gói vận chuyển và nhấn Cập nhật tổng tiền', async ({ page }) => {
