@@ -20,7 +20,6 @@
 | Nguyen Hoai Thuong | **SALES_RPT_DEF_03** | [Sales Reports] Cho phép lọc và truy vấn báo cáo doanh thu ở các mốc ngày trong tương lai (Năm 2030) | Sales Reports | **Low** | **P4** | Always | [`SALES_RPT_DEF_03.png`](https://github.com/vthiet/group02-mahocommerce-testing/blob/23130327_NguyenHoaiThuong/Envidence%20-%20Group%2002/23130327_NguyenHoaiThuong/SALES_RPT_DEF_03.png) | `Open` |
 | Nguyen Hoai Thuong | **SALES_RPT_DEF_04** | [Sales Reports] Mở trực tiếp liên kết Admin Report không có Secret Key bị huỷ phiên và đá ra Login không thông báo | Sales Reports | **Medium** | **P3** | Always | [`SALES_RPT_DEF_04.png`](https://github.com/vthiet/group02-mahocommerce-testing/blob/23130327_NguyenHoaiThuong/Envidence%20-%20Group%2002/23130327_NguyenHoaiThuong/SALES_RPT_DEF_04.png) | `Open` |
 | Nguyen Hoai Thuong | **SALES_RPT_DEF_05** | [Sales Reports] Bấm Export khi bỏ trống Từ ngày và Đến ngày không bị chặn validation mà vẫn tải xuống tệp rỗng | Sales Reports | **Medium** | **P2** | Always | [`SALES_RPT_DEF_05.png`](https://github.com/vthiet/group02-mahocommerce-testing/blob/23130327_NguyenHoaiThuong/Envidence%20-%20Group%2002/23130327_NguyenHoaiThuong/SALES_RPT_DEF_05.png) | `Open` |
-| Nguyen Hoai Thuong | **COUPON_MGT_DEF_01** | [Coupon Management] Ô nhập mã giảm giá Storefront không tự động cắt khoảng trắng đầu/cuối (Trim whitespace) | Coupon Management | **High** | **P1** | Always | [`COUPON_MGT_DEF_01.png`](https://github.com/vthiet/group02-mahocommerce-testing/blob/23130327_NguyenHoaiThuong/Envidence%20-%20Group%2002/23130327_NguyenHoaiThuong/COUPON_MGT_DEF_01.png) | `Open` |
 | Nguyen Hoai Thuong | **COUPON_MGT_DEF_02** | [Coupon Management] Không giới hạn độ dài tối đa (maxlength) trên thẻ input nhập Coupon ngoài Storefront | Coupon Management | **Medium** | **P3** | Always | [`COUPON_MGT_DEF_02.png`](https://github.com/vthiet/group02-mahocommerce-testing/blob/23130327_NguyenHoaiThuong/Envidence%20-%20Group%2002/23130327_NguyenHoaiThuong/COUPON_MGT_DEF_02.png) | `Open` |
 | Nguyen Hoai Thuong | **COUPON_MGT_DEF_03** | [Coupon Management] Admin cho phép tạo và kích hoạt (Active) mã giảm giá với mức chiết khấu bằng 0 | Coupon Management | **Medium** | **P2** | Always | [`COUPON_MGT_DEF_03.png`](https://github.com/vthiet/group02-mahocommerce-testing/blob/23130327_NguyenHoaiThuong/Envidence%20-%20Group%2002/23130327_NguyenHoaiThuong/COUPON_MGT_DEF_03.png) | `Open` |
 | Nguyen Hoai Thuong | **CART_MGT_DEF_01** | [Shopping Cart] Cập nhật số lượng Qty là số âm hoặc ký tự chữ không hiển thị thông báo lỗi giải thích | Shopping Cart | **Medium** | **P2** | Always | [`CART_MGT_DEF_01.png`](https://github.com/vthiet/group02-mahocommerce-testing/blob/23130327_NguyenHoaiThuong/Envidence%20-%20Group%2002/23130327_NguyenHoaiThuong/CART_MGT_DEF_01.png) | `Open` |
@@ -120,24 +119,6 @@
 | **Test Data / Input** | From: "" (trống)<br>To: "" (trống)<br>Export to: CSV |
 | **Expected Result** | Hệ thống phải chạy validation yêu cầu nhập From Date và To Date ('This is a required field.') và chặn xuất tệp. |
 | **Actual Result** | **Hệ thống bỏ qua validation ngày bắt buộc và tải xuống tệp CSV rỗng (sales-0-....csv).** |
-
----
-
-### COUPON_MGT_DEF_01: [Coupon Management] Ô nhập mã giảm giá Storefront không tự động cắt khoảng trắng đầu/cuối (Trim whitespace)
-
-* **Module / Function:** `Coupon Management`
-* **Reported By:** Nguyen Hoai Thuong | **Status:** `Open`
-* **Severity:** **High** | **Priority:** **P1** | **Reproducibility:** `Always`
-* **Minh chứng (Evidence):** [`COUPON_MGT_DEF_01.png`](https://github.com/vthiet/group02-mahocommerce-testing/blob/23130327_NguyenHoaiThuong/Envidence%20-%20Group%2002/23130327_NguyenHoaiThuong/COUPON_MGT_DEF_01.png)
-
-| Thuộc tính | Chi tiết mô tả |
-| :--- | :--- |
-| **Defect Description** | Khi khách hàng copy mã giảm giá vô tình dính khoảng trắng ở đầu hoặc cuối chuỗi, hệ thống không tự động trim mà gửi nguyên chuỗi có dấu cách lên server và từ chối mã hợp lệ. |
-| **Preconditions** | Đã cấu hình sẵn mã giảm giá hợp lệ (TESTSALE10 / DISCOUNT10) ở trạng thái Active trong Admin; Giỏ hàng có sản phẩm mẫu. |
-| **Steps to Reproduce** | 1. Vào giỏ hàng /checkout/cart/.<br>2. Tại ô Discount Codes, nhập mã hợp lệ có khoảng trắng hai đầu: '   TESTSALE10   '.<br>3. Bấm nút [Apply]. |
-| **Test Data / Input** | Mã coupon: '   TESTSALE10   ' (có 3 dấu cách trước và sau) |
-| **Expected Result** | Hệ thống tự động cắt bỏ khoảng trắng thừa (trim) và xác thực mã theo giá trị gốc 'TESTSALE10'. |
-| **Actual Result** | **Hệ thống giữ nguyên khoảng trắng và báo lỗi: 'Promo code "   TESTSALE10   " is not valid.'** |
 
 ---
 

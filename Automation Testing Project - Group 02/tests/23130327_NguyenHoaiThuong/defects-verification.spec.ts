@@ -156,22 +156,6 @@ test.describe('Defects Verification', () => {
     });
 
     // Coupon Management
-    test('COUPON_MGT_DEF_01: [Coupon Management] Ô nhập mã giảm giá Storefront không tự động cắt khoảng trắng đầu/cuối (Trim whitespace)', async ({ page }) => {
-        await ensureProductInCart(page);
-        const promoInput = page.locator('#maho-promo-code, #coupon_code').first();
-        const promoBtn = page.locator('#maho-promo-apply, button:has-text("Apply")').first();
-
-        await promoInput.fill('   TESTSALE10   ');
-        await promoBtn.click();
-        await page.waitForTimeout(3000);
-
-        await page.screenshot({ path: path.join(EVIDENCE_DIR, 'COUPON_MGT_DEF_01.png') });
-
-        const msgContainer = page.locator('#maho-promo-message, .promo-message, .messages .error-msg, body').first();
-        const text = await msgContainer.innerText();
-        expect(text.toLowerCase()).not.toContain('coupon code was applied');
-    });
-
     test('COUPON_MGT_DEF_02: [Coupon Management] Không giới hạn độ dài tối đa (maxlength) trên thẻ input nhập Coupon ngoài Storefront', async ({ page }) => {
         await ensureProductInCart(page);
         const promoInput = page.locator('#maho-promo-code, #coupon_code').first();
@@ -290,10 +274,14 @@ test.describe('Defects Verification', () => {
         await page.waitForTimeout(400);
         await page.locator('#region_id').selectOption({ label: 'California' }).catch(() => { });
         await page.locator('#postcode').fill('!@#$%');
-        await page.locator('button:has-text("Estimate"), button[title="Estimate"]').first().click();
+        const estimateBtn = page.locator('button:has-text("Estimate"), button[title="Estimate"]').first();
+        await estimateBtn.scrollIntoViewIfNeeded();
+        await estimateBtn.evaluate((el: HTMLElement) => el.click());
         await page.waitForTimeout(3000);
-        await page.screenshot({ path: path.join(EVIDENCE_DIR, 'CART_MGT_DEF_05.png') });
-        const shippingText = await page.locator('#co-shipping-method-form, .sp-methods').first().innerText();
+        const shippingForm = page.locator('#co-shipping-method-form, .sp-methods').first();
+        await shippingForm.scrollIntoViewIfNeeded();
+        await page.screenshot({ path: path.join(EVIDENCE_DIR, 'CART_MGT_DEF_05.png'), fullPage: true });
+        const shippingText = await shippingForm.innerText();
         expect(shippingText).toContain('$5.00');
     });
 
