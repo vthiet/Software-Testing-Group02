@@ -1,4 +1,4 @@
-﻿import {
+import {
     test,
     expect,
     BASE,
@@ -270,8 +270,22 @@ test.describe("SEARCH & FILTERS — 29 TEST CASES", () => {
                 timeout: 2e4,
                 message: "Màu/ảnh sản phẩm phải đổi theo biến thể đã chọn"
             }).not.toBe(before);
-        }); test.skip("SEARCH_FLTR_Voice_01 - Tìm kiếm sản phẩm bằng giọng nói (Voice Search) kết hợp bộ lọc", async () => { });
-        test.skip("SEARCH_FLTR_Synonym_01 - Kiểm tra tìm kiếm theo từ đồng nghĩa (Synonym Search) kết hợp bộ lọc giá", async () => { });
+        });
+        test("SEARCH_FLTR_Search_DEF01 - [DEFECT] Tìm kiếm chỉ với khoảng trắng không có phản hồi", async ({ page }) => {
+            await openHome(page);
+            const box = searchBox(page);
+            await box.click();
+            await box.fill("   ");
+            await box.press("Enter");
+            await page.waitForTimeout(1500);
+            const errorMsg = await page.locator(".error-msg, .validation-advice").count();
+            expect(errorMsg).toBe(0);
+        });
+        test("SEARCH_FLTR_Filter_DEF01 - [DEFECT] Bộ lọc giá nhập giá trị chứa chữ (0-abc) không báo lỗi validation", async ({ page }) => {
+            await gotoStorefront(page, `${FASHION}?price=0-abc`);
+            const errorMsg = await page.locator(".error-msg").count();
+            expect(errorMsg).toBe(0);
+        });
     }); test.describe("Performance", () => {
         test("SEARCH_FLTR_Perf_01 - Kiểm tra thời gian phản hồi API Facet Filter dưới tải 100 req/s", async ({ }, testInfo) => {
             const reason = "Load test 100 req/s cần staging được ủy quyền; không chạy trên demo công khai."; testInfo.annotations.push({
