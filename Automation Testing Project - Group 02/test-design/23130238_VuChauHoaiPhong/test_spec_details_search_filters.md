@@ -4,7 +4,7 @@
 **Environment:** https://demo.mahocommerce.com/default/  
 **Module:** Storefront Search, Autocomplete, Faceted Filters, Sorting and URL State  
 **Execution Tool:** Playwright (JavaScript)  
-**Automation Spec:** `tests/23130238_VuChauHoaiPhong/search-filters.spec.js`  
+**Automation Spec:** `tests/23130238_VuChauHoaiPhong/search-filters.spec.ts`  
 **Scope:** 29 Test Cases (24 functional/conditional cases and 5 defect/regression cases)  
 **Methodology:** Equivalence Partitioning (EP), Boundary Value Analysis (BVA), combination testing, state-transition, UI and security testing  
 **Execution Date (workbook):** 2026-11-12  
