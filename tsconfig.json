@@ -1,0 +1,10 @@
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["test-scripts/23130314_VoVanThiet_TestScripts/src/*"],
+      "@pages/*": ["test-scripts/23130314_VoVanThiet_TestScripts/src/pages/*"],
+      "@utils/*": ["test-scripts/23130314_VoVanThiet_TestScripts/src/utils/*"]
+    }
+  }
+}
