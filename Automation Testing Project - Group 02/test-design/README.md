@@ -51,6 +51,20 @@ Tài liệu này tổng hợp toàn bộ danh mục các chức năng (features)
   - `test_design_search_filters.md` & `test_spec_details_search_filters.md`
 * **Phương pháp:** Equivalence Partitioning (EP), Boundary Value Analysis (BVA), State-Transition, Security Testing, Defect Analysis.
 
+#### Mã nguồn kiểm thử tự động Playwright
+Các test tự động tương ứng nằm tại `tests/23130238_VuChauHoaiPhong/`:
+
+| Tệp | Nội dung | Số test |
+| :--- | :--- | :---: |
+| `cart-checkout-orders.spec.ts` | Giỏ hàng, checkout, vòng đời đơn hàng và hóa đơn | 20 |
+| `profile-address.spec.ts` | Đăng nhập, hồ sơ và sổ địa chỉ | 19 |
+| `search-filters.spec.ts` | Tìm kiếm, bộ lọc, sắp xếp và phân trang | 21 |
+| `defects.spec.ts` | Các kịch bản defect cho hồ sơ/địa chỉ, tìm kiếm/bộ lọc và đặt hàng | 12 |
+| `summary-20.spec.ts` | Bộ tổng hợp 20 trường hợp: 10 functional và 10 defect trên cả ba phân hệ | 20 |
+| `support.ts` | Hàm dùng chung để đăng nhập, điều hướng và thao tác dữ liệu test | — |
+
+`summary-20.spec.ts` là bộ chọn lọc các trường hợp đã được bao phủ trong những spec phân hệ, nên 20 test này không cộng thêm vào tổng số test độc lập. Số lượng trong bảng trên đếm các lời gọi `test(...)` hiện có trong từng tệp.
+
 #### Danh mục chức năng kiểm thử:
 1. **Giỏ hàng, Đặt hàng & Hóa đơn (Cart, Checkout, Order & Invoice - 30 TCs):**
    - **Shopping Cart:** Mở giỏ hàng rỗng (`Cart_OpenEmpty_01`), thêm sản phẩm còn hàng (`Cart_AddProduct_02`), thêm cùng sản phẩm 2 lần kiểm tra cộng dồn (`Cart_AddSameProduct_03`), cập nhật số lượng hợp lệ (`Cart_UpdateQtyValid_04`), xử lý số lượng bằng 0 (`Cart_UpdateQtyZero_05`), kiểm tra nhập số lượng không hợp lệ (chữ, số âm, số thập phân - `Cart_UpdateQtyInvalid_06`), xóa 1 sản phẩm khỏi giỏ (`Cart_RemoveItem_07`), tính lại Subtotal sau khi sửa số lượng (`Cart_SubtotalRecalculate_08`).
