@@ -4,7 +4,7 @@
 **Environment:** https://demo.mahocommerce.com/default/  
 **Module:** Customer Sign In, Profile Information and Address Book  
 **Execution Tool:** Playwright (JavaScript)  
-**Automation Spec:** `tests/23130238_VuChauHoaiPhong/profile-address.spec.js`  
+**Automation Spec:** `tests/23130238_VuChauHoaiPhong/profile-address.spec.ts`  
 **Scope:** 29 Test Cases (25 functional cases and 4 defect/security cases)  
 **Methodology:** Equivalence Partitioning (EP), Boundary Value Analysis (BVA), CRUD, state-transition, authorization and security testing  
 **Execution Date (workbook):** 2026-11-12  
