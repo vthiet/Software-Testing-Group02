@@ -7,7 +7,7 @@ const ADMIN_URL: string = `${BASE_URL}/admin2941834/`;
 const ADMIN_USER: string = process.env.ADMIN_USER || 'demo';
 const ADMIN_PASS: string = process.env.ADMIN_PASS || 'demo1234demo1234';
 
-const EVIDENCE_DIR: string = path.resolve(__dirname, '../../../Envidence - Group 02/23130327_NguyenHoaiThuong');
+const EVIDENCE_DIR: string = path.resolve(__dirname, '../../../Envidence - Group 02/23130327_NguyenHoaiThuong_TestScripts');
 if (!fs.existsSync(EVIDENCE_DIR)) {
     fs.mkdirSync(EVIDENCE_DIR, { recursive: true });
 }
