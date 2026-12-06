@@ -1,0 +1,29 @@
+FINAL PROJECT – SOFTWARE TESTING: GROUP 02
+
+1. Link GitHub Repository:
+https://github.com/vthiet/Software-Testing-Group02
+
+2. Google Sheets – Test Cases & Test Report URL:
+https://docs.google.com/spreadsheets/d/1mrZuciaWgkUstuYjI0vX2KIQB_nxm-WR8GI4h0CQNIM/edit
+
+3.Google Sheets – Task Assignment & Progress URL:
+https://docs.google.com/spreadsheets/d/1nJ16lOIiGxulNYYMelGqjKsTKNW9JToKC1J7weL28p4/edit?usp=sharing
+
+4.Google Sheets – Defect List URL:
+https://docs.google.com/spreadsheets/d/1eXXOGQXcyym-MZdpFs0YwHiJDPgAF1UWDncLcMf-t8c/edit
+
+5.Final Presentation URL (Canva / Google Slides):
+https://www.canva.com/design/DAHcz0Ia0Bc/Oj2klBi59Y-FbKVzqIE8YQ/edit
+
+6.Google Drive – Test Report & Evidence URL:
+https://drive.google.com/drive/folders/1LS4ge4TyVYto1QZszsp1pPHclfAMT-Cd
+
+7. Website được kiểm thử (SUT):
+https://demo.mahocommerce.com
+
+8. Danh sách thành viên & GitHub Usernames:
+   - 23130314 – Võ Văn Thiệt (Nhóm trưởng)   | GitHub: Thiett
+   - 23130117 – Phan Bá Huy Hoàng            | GitHub: HuyHoangPb
+   - 23130238 – Vũ Châu Hoài Phong           | GitHub: Phong23130238
+   - 23130397 – Thòng Lý Tiểu Yến            | GitHub: TieuYen-23130397
+   - 23130327 – Nguyễn Hoài Thương           | GitHub: Thuong23130327       
