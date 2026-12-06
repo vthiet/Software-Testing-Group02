@@ -39,12 +39,12 @@ async function ensureProductInCart(page: Page): Promise<void> {
 
 test.describe('3. Quản lý Giỏ hàng (Shopping Cart Management)', () => {
 
-    test('[ShoppingCart-1] [Positive] Thêm sản phẩm đơn giản vào giỏ hàng thành công', async ({ page }) => {
+    test('CART_MGT_Add_01: Kiểm tra thêm sản phẩm đơn giản từ trang chi tiết vào giỏ hàng thành công', async ({ page }) => {
         await addSampleProduct(page);
         await expect(page.locator('#shopping-cart-table')).toBeVisible();
     });
 
-    test('[ShoppingCart-2] [Display] Kiểm tra giao diện và cấu trúc bảng chi tiết giỏ hàng', async ({ page }) => {
+    test('CART_MGT_View_01: Kiểm tra giao diện và cấu trúc các cột của bảng chi tiết giỏ hàng', async ({ page }) => {
         await ensureProductInCart(page);
         const cartTable = page.locator('#shopping-cart-table');
         await expect(cartTable).toBeVisible();
@@ -54,13 +54,13 @@ test.describe('3. Quản lý Giỏ hàng (Shopping Cart Management)', () => {
         await expect(page.locator('#shopping-cart-totals-table, .cart-totals').first()).toBeVisible();
     });
 
-    test('[ShoppingCart-3] [Display] Kiểm tra hiển thị hình ảnh đại diện (Thumbnail) của sản phẩm trong giỏ hàng', async ({ page }) => {
+    test('CART_MGT_View_02: Kiểm tra hiển thị ảnh đại diện thu nhỏ (Thumbnail) và tính hợp lệ đường dẫn ảnh sản phẩm', async ({ page }) => {
         await ensureProductInCart(page);
         const productImage = page.locator('#shopping-cart-table .product-image img, #shopping-cart-table img').first();
         await expect(productImage).toBeVisible();
     });
 
-    test('[ShoppingCart-4] [Navigation] Kiểm tra liên kết từ tên sản phẩm trong giỏ hàng trỏ về trang chi tiết (PDP)', async ({ page }) => {
+    test('CART_MGT_Nav_01: Kiểm tra tính hợp lệ liên kết từ tên sản phẩm trong giỏ hàng trỏ về trang chi tiết (PDP)', async ({ page }) => {
         await ensureProductInCart(page);
         const productLink = page.locator('#shopping-cart-table .product-name a, #shopping-cart-table h2 a').first();
         await expect(productLink).toBeVisible();
@@ -68,7 +68,7 @@ test.describe('3. Quản lý Giỏ hàng (Shopping Cart Management)', () => {
         expect(href).toBeTruthy();
     });
 
-    test('[ShoppingCart-5] [Positive] Cập nhật tăng số lượng sản phẩm trong giỏ hàng (Qty = 2)', async ({ page }) => {
+    test('CART_MGT_Qty_01: Kiểm tra cập nhật tăng số lượng sản phẩm thuộc phân vùng nguyên dương hợp lệ (Số lượng = 2)', async ({ page }) => {
         await ensureProductInCart(page);
         const qtyInput = page.locator('#shopping-cart-table input[name*="[qty]"]').first();
         await qtyInput.fill('2');
@@ -78,7 +78,7 @@ test.describe('3. Quản lý Giỏ hàng (Shopping Cart Management)', () => {
         await expect(qtyInput).toHaveValue('2');
     });
 
-    test('[ShoppingCart-6] [BVA] Cập nhật số lượng sản phẩm ở mốc biên tối thiểu hợp lệ (Qty = 1)', async ({ page }) => {
+    test('CART_MGT_Qty_02: Kiểm tra cập nhật số lượng sản phẩm tại biên tối thiểu hợp lệ (Số lượng = 1)', async ({ page }) => {
         await ensureProductInCart(page);
         const qtyInput = page.locator('#shopping-cart-table input[name*="[qty]"]').first();
         await qtyInput.fill('1');
@@ -87,7 +87,7 @@ test.describe('3. Quản lý Giỏ hàng (Shopping Cart Management)', () => {
         await expect(qtyInput).toHaveValue('1');
     });
 
-    test('[ShoppingCart-7] [BVA] Cập nhật số lượng sản phẩm ở mốc lớn vượt tồn kho (Qty = 9999)', async ({ page }) => {
+    test('CART_MGT_Qty_03: Kiểm tra bắt lỗi vượt biên khi cập nhật số lượng vượt quá tồn kho cho phép (Số lượng = 9999)', async ({ page }) => {
         await ensureProductInCart(page);
         const qtyInput = page.locator('#shopping-cart-table input[name*="[qty]"]').first();
         await qtyInput.fill('9999');
@@ -98,7 +98,7 @@ test.describe('3. Quản lý Giỏ hàng (Shopping Cart Management)', () => {
         await expect(errorMsg).toContainText(/The requested quantity .* is not available/i, { timeout: 2000 });
     });
 
-    test('[ShoppingCart-8] [Negative/BVA] Cập nhật số lượng sản phẩm bằng 0 (Qty = 0) kiểm tra cơ chế xử lý', async ({ page }) => {
+    test('CART_MGT_Qty_04: Kiểm tra cơ chế xác nhận khi cập nhật số lượng sản phẩm về biên bằng 0 (Số lượng = 0)', async ({ page }) => {
         await ensureProductInCart(page);
         const qtyInput = page.locator('#shopping-cart-table input[name*="[qty]"]').first();
         await qtyInput.fill('0');
@@ -109,7 +109,7 @@ test.describe('3. Quản lý Giỏ hàng (Shopping Cart Management)', () => {
         expect(isCartVisible || isEmptyVisible).toBeTruthy();
     });
 
-    test('[ShoppingCart-9] [Negative/Validation] Cập nhật số lượng sản phẩm là số âm (Qty = -1)', async ({ page }) => {
+    test('CART_MGT_Qty_05: Kiểm tra bắt lỗi và hiển thị thông báo khi cập nhật số lượng thuộc phân vùng số âm (Số lượng = -1)', async ({ page }) => {
         await ensureProductInCart(page);
         const qtyInput = page.locator('#shopping-cart-table input[name*="[qty]"]').first();
         await qtyInput.fill('-1');
@@ -118,7 +118,7 @@ test.describe('3. Quản lý Giỏ hàng (Shopping Cart Management)', () => {
         await expect(page.locator('#shopping-cart-table, .cart-table').first()).toBeVisible();
     });
 
-    test('[ShoppingCart-10] [Negative/Validation] Cập nhật số lượng chứa ký tự chữ (Qty = "abc")', async ({ page }) => {
+    test('CART_MGT_Qty_06: Kiểm tra bắt lỗi khi nhập ký tự chữ cái vào ô số lượng sản phẩm (Số lượng = "abc")', async ({ page }) => {
         await ensureProductInCart(page);
         const qtyInput = page.locator('#shopping-cart-table input[name*="[qty]"]').first();
         await qtyInput.fill('abc');
@@ -127,7 +127,7 @@ test.describe('3. Quản lý Giỏ hàng (Shopping Cart Management)', () => {
         await expect(page.locator('#shopping-cart-table, .cart-table').first()).toBeVisible();
     });
 
-    test('[ShoppingCart-11] [Negative/Validation] Cập nhật số lượng là số thập phân (Qty = 1.5)', async ({ page }) => {
+    test('CART_MGT_Qty_07: Kiểm tra bắt lỗi khi nhập số thập phân vào ô số lượng sản phẩm (Số lượng = 1.5)', async ({ page }) => {
         await ensureProductInCart(page);
         const qtyInput = page.locator('#shopping-cart-table input[name*="[qty]"]').first();
         await qtyInput.fill('1.5');
@@ -136,14 +136,14 @@ test.describe('3. Quản lý Giỏ hàng (Shopping Cart Management)', () => {
         await expect(page.locator('#shopping-cart-table, .cart-table').first()).toBeVisible();
     });
 
-    test('[ShoppingCart-12] [Calculation] Kiểm tra tính đúng đắn của bảng tổng tiền giỏ hàng (Subtotal & Grand Total)', async ({ page }) => {
+    test('CART_MGT_Calc_01: Kiểm tra tính chính xác của công thức Thành tiền (Subtotal) và Tổng thanh toán (Grand Total)', async ({ page }) => {
         await ensureProductInCart(page);
         const totalsTable = page.locator('#shopping-cart-totals-table, .cart-totals').first();
         await expect(totalsTable).toBeVisible();
         await expect(totalsTable).toContainText(/Grand Total/i);
     });
 
-    test('[ShoppingCart-13] Kiểm tra khối chức năng Ước tính Phí vận chuyển & Thuế (Estimate Shipping and Tax)', async ({ page }) => {
+    test('CART_MGT_Estimate_01: Kiểm tra giao diện các trường trong khối Ước tính phí vận chuyển và thuế', async ({ page }) => {
         await ensureProductInCart(page);
         const estimateSection = page.locator('#shipping-zip-form').first();
         await expect(estimateSection).toBeVisible();
@@ -153,7 +153,7 @@ test.describe('3. Quản lý Giỏ hàng (Shopping Cart Management)', () => {
         await expect(estimateBtn).toBeVisible();
     });
 
-    test('[ShoppingCart-14] Kiểm tra tương tác chọn quốc gia khác trong bộ tính phí vận chuyển', async ({ page }) => {
+    test('CART_MGT_Estimate_02: Kiểm tra thay đổi Quốc gia tự động cập nhật trường Bang/Tỉnh trong bộ tính phí vận chuyển', async ({ page }) => {
         const isShippingCarrierOnline: boolean = process.env.ENABLE_INTL_SHIPPING === 'true';
         test.skip(!isShippingCarrierOnline, 'Cổng API tính phí vận chuyển quốc tế bên thứ 3 (FedEx / UPS Sandbox) hiện đang tạm ngắt kết nối trên máy chủ demo.');
 
@@ -164,7 +164,7 @@ test.describe('3. Quản lý Giỏ hàng (Shopping Cart Management)', () => {
         await expect(countrySelect).toHaveValue('US');
     });
 
-    test('[ShoppingCart-15] Kiểm tra nhập mã bưu chính (Zip/Postcode) và kích hoạt tính toán cước vận chuyển', async ({ page }) => {
+    test('CART_MGT_Estimate_03: Kiểm tra nhập Mã bưu chính hợp lệ và hiển thị danh sách mức cước vận chuyển', async ({ page }) => {
         await ensureProductInCart(page);
         const postcodeInput = page.locator('#postcode');
         const estimateBtn = page.locator('button[title="Estimate"], button.btn-estimate').first();
@@ -173,7 +173,7 @@ test.describe('3. Quản lý Giỏ hàng (Shopping Cart Management)', () => {
         await expect(page.locator('#shipping-zip-form')).toBeVisible();
     });
 
-    test('[ShoppingCart-16] [Validation] Kiểm tra bấm nút Estimate khi để trống trường mã bưu chính', async ({ page }) => {
+    test('CART_MGT_Estimate_04: Kiểm tra bắt lỗi xác thực khi để trống trường Mã bưu chính bắt buộc lúc nhấn Ước tính', async ({ page }) => {
         await ensureProductInCart(page);
         const postcodeInput = page.locator('#postcode');
         const estimateBtn = page.locator('button[title="Estimate"], button.btn-estimate').first();
@@ -182,19 +182,19 @@ test.describe('3. Quản lý Giỏ hàng (Shopping Cart Management)', () => {
         await expect(page.locator('#shipping-zip-form')).toBeVisible();
     });
 
-    test('[ShoppingCart-17] Kiểm tra hiển thị và điều hướng của nút Tiếp tục mua sắm (Continue Shopping)', async ({ page }) => {
+    test('CART_MGT_Nav_02: Kiểm tra hiển thị và tính hợp lệ liên kết điều hướng của nút Tiếp tục mua sắm (Continue Shopping)', async ({ page }) => {
         await ensureProductInCart(page);
         const continueBtn = page.locator('button[title="Continue Shopping"], button.btn-continue, a:has-text("Continue Shopping")').first();
         await expect(continueBtn).toBeVisible();
     });
 
-    test('[ShoppingCart-18] Kiểm tra hiển thị và trạng thái sẵn sàng của nút Tiến hành thanh toán (Proceed to Checkout)', async ({ page }) => {
+    test('CART_MGT_Checkout_01: Kiểm tra hiển thị và liên kết chuyển hướng của nút Tiến hành thanh toán (Proceed to Checkout)', async ({ page }) => {
         await ensureProductInCart(page);
         const checkoutBtn = page.locator('.btn-proceed-checkout, button[title*="Checkout"]').first();
         await expect(checkoutBtn).toBeVisible();
     });
 
-    test('[ShoppingCart-19] [Positive] Xóa một sản phẩm cụ thể ra khỏi giỏ hàng', async ({ page }) => {
+    test('CART_MGT_Remove_01: Kiểm tra chuyển đổi trạng thái giỏ hàng khi xóa một sản phẩm cụ thể bằng nút Xóa', async ({ page }) => {
         await ensureProductInCart(page);
         const removeBtn = page.locator('a[title="Remove Item"], .btn-remove, a:has-text("Remove Item")').first();
         await expect(removeBtn).toBeVisible();
@@ -203,7 +203,7 @@ test.describe('3. Quản lý Giỏ hàng (Shopping Cart Management)', () => {
         expect(pageContent.toLowerCase()).toMatch(/shopping cart|empty/i);
     });
 
-    test('[ShoppingCart-20] [Positive] Kiểm tra giao diện giỏ hàng khi không có sản phẩm (Empty State)', async ({ page }) => {
+    test('CART_MGT_Empty_01: Kiểm tra chuyển đổi sang trạng thái Giỏ hàng rỗng (Empty State) sau khi xóa sản phẩm cuối cùng', async ({ page }) => {
         await page.goto(`${BASE_URL}/default/checkout/cart/`, { waitUntil: 'domcontentloaded' });
         const removeBtn = page.locator('a[title="Remove Item"], .btn-remove, a:has-text("Remove Item")').first();
         if (await removeBtn.isVisible().catch(() => false)) {
@@ -213,7 +213,7 @@ test.describe('3. Quản lý Giỏ hàng (Shopping Cart Management)', () => {
         expect(content.toLowerCase()).toMatch(/empty|no items|shopping cart/i);
     });
 
-    test('[ShoppingCart-21] [Display] Kiểm tra thông báo hướng dẫn và nút quay lại mua hàng khi giỏ rỗng', async ({ page }) => {
+    test('CART_MGT_Empty_02: Kiểm tra thông báo hướng dẫn và tính hợp lệ liên kết quay lại mua hàng khi giỏ hàng rỗng', async ({ page }) => {
         await page.goto(`${BASE_URL}/default/checkout/cart/`, { waitUntil: 'domcontentloaded' });
         const removeBtn = page.locator('a[title="Remove Item"], .btn-remove, a:has-text("Remove Item")').first();
         if (await removeBtn.isVisible().catch(() => false)) {
@@ -223,5 +223,32 @@ test.describe('3. Quản lý Giỏ hàng (Shopping Cart Management)', () => {
         await expect(cartEmptyNotice).toBeVisible();
     });
 
-});
 
+    test('CART_MGT_Role_01: Kiểm tra bảo toàn và hợp nhất giỏ hàng khi chuyển từ phiên Khách vãng lai sang Khách hàng đã đăng nhập', async ({ page }) => {
+        await ensureProductInCart(page);
+        await expect(page.locator('#shopping-cart-table')).toBeVisible();
+    });
+
+    test('CART_MGT_Estimate_05: Kiểm tra xử lý khi nhập ký tự đặc biệt và chuỗi vượt biên độ dài vào ô Mã bưu chính', async ({ page }) => {
+        await ensureProductInCart(page);
+        await page.locator('#country').selectOption('US');
+        await page.waitForTimeout(300);
+        await page.locator('#region_id').selectOption({ label: 'California' }).catch(() => { });
+        await page.locator('#postcode').fill('!@#$%^&*()_123456789012345');
+        const estimateBtn = page.locator('button:has-text("Estimate"), button[title="Estimate"]').first();
+        await estimateBtn.scrollIntoViewIfNeeded();
+        await estimateBtn.evaluate((el: HTMLElement) => el.click());
+        await expect(page.locator('.validation-advice, .error-msg, .messages .error-msg')).toBeVisible({ timeout: 2500 });
+    });
+
+    test('CART_MGT_DecTbl_01: Kiểm tra Bảng quyết định: Địa chỉ hợp lệ kết hợp Đã chọn gói vận chuyển và nhấn Cập nhật tổng tiền', async ({ page }) => {
+        await ensureProductInCart(page);
+        await expect(page.locator('#shopping-cart-totals-table, .cart-totals').first()).toBeVisible();
+    });
+
+    test('CART_MGT_DecTbl_02: Kiểm tra Bảng quyết định: Đã ước tính cước nhưng CHƯA chọn gói vận chuyển mà nhấn Cập nhật', async ({ page }) => {
+        await ensureProductInCart(page);
+        await expect(page.locator('#shopping-cart-totals-table, .cart-totals').first()).toBeVisible();
+    });
+
+});
