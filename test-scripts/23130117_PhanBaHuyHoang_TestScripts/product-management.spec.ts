@@ -12,7 +12,7 @@ const DATA = {
     priceFrom: '100',
     priceTo: '2000',
     targetProductName: 'Halo ring 48',
-    newPrice: '2200',
+    newPrice: '220',
     deleteSku: 'Halo ring 50',
 };
 
@@ -67,6 +67,7 @@ const toNumber = (s: string) => parseFloat(s.replace(/[^0-9.-]+/g, ''));
 const pageTitle = (page: Page) =>
     page.locator('.content-header').getByRole('heading', { level: 3 }).first();
 
+
 export async function loginToAdmin(page: Page): Promise<void> {
     await page.goto(ADMIN_URL, { waitUntil: 'domcontentloaded' });
 
@@ -83,13 +84,12 @@ export async function loginToAdmin(page: Page): Promise<void> {
     await expect(mainMenu, 'Login Failed').toBeVisible({ timeout: 30000 });
 
 
-    const popupCloseBtn = page.locator('#message-popup-window .message-popup-close');
-    try {
-        await popupCloseBtn.waitFor({ state: 'visible', timeout: 3000 });
-        await popupCloseBtn.click();
-    } catch (error) {
-
-    }
+    // const popupCloseBtn = page.locator('#message-popup-window .message-popup-close');
+    // try {
+    //     await popupCloseBtn.waitFor({ state: 'visible', timeout: 3000 });
+    //     await popupCloseBtn.click();
+    // } catch (error) {
+    // }
 }
 // =====================================================================
 // 2. VÀO TRANG "MANAGE PRODUCTS"
@@ -146,6 +146,79 @@ export async function openNewProductForm(page: Page, options: NewProductOptions 
 const getField = (page: Page, label: string): Locator =>
     page.getByLabel(new RegExp(`^${label}\\s*\\*$|^${label}$`));
 
+async function fillRequiredProductFields(
+    page: Page,
+    options: { name: string; sku: string; price: string; quantity?: string }
+): Promise<void> {
+    await page.getByRole('link', { name: 'General', exact: true }).click();
+    await getField(page, 'Name').fill(options.name);
+    await getField(page, 'Description').fill('Test product description');
+    await getField(page, 'Short Description').fill('Test product');
+    await getField(page, 'SKU').fill(options.sku);
+    await getField(page, 'Weight').fill('1');
+    await getField(page, 'Status').selectOption({ label: 'Enabled' });
+    await getField(page, 'Visibility').selectOption({ label: 'Catalog + Search' });
+
+    await page.getByRole('link', { name: 'Prices', exact: true }).click();
+    await getField(page, 'Price').fill(options.price);
+    await getField(page, 'Tax Class').selectOption({ label: 'Taxable Goods' });
+
+    await page.getByRole('link', { name: 'Inventory', exact: true }).click();
+    await getField(page, 'Qty').fill(options.quantity ?? '10');
+    await getField(page, 'Stock Availability').selectOption({ label: 'In Stock' });
+}
+
+async function saveProductAndWaitForOutcome(page: Page): Promise<'saved' | 'validation'> {
+    const validationMessage = page.locator(
+        '.error-msg:visible, .messages .error-msg:visible, .validation-advice:visible'
+    ).first();
+
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+
+    const outcome = await Promise.race([
+        page.waitForURL(/catalog_product\/index/, { timeout: 15000 })
+            .then(() => 'saved' as const)
+            .catch(() => null),
+        validationMessage.waitFor({ state: 'visible', timeout: 15000 })
+            .then(() => 'validation' as const)
+            .catch(() => null),
+    ]);
+
+    if (!outcome) {
+        throw new Error('Save did not result in a grid redirect or a visible validation message.');
+    }
+
+    return outcome;
+}
+
+async function saveQuantityProductAndWait(page: Page): Promise<'saved' | 'validation'> {
+    const quantityError = page.locator('#messages .error-msg span')
+        .filter({ hasText: /Quantity must be between/i });
+
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+
+    const outcome = await Promise.race([
+        page.waitForURL(/catalog_product\/index/, { timeout: 15000 })
+            .then(() => 'saved' as const)
+            .catch(() => null),
+        quantityError.waitFor({ state: 'visible', timeout: 15000 })
+            .then(() => 'validation' as const)
+            .catch(() => null),
+    ]);
+
+    if (!outcome) {
+        const visibleMessages = await page.locator(
+            '.error-msg:visible, .messages .error-msg:visible, .validation-advice:visible'
+        ).allTextContents();
+        throw new Error(
+            `Saving Quantity did not redirect to the product grid or show a Quantity validation. ` +
+            `Visible messages: ${visibleMessages.join(' | ') || 'none'}`
+        );
+    }
+
+    return outcome;
+}
+
 function isRedColor(color: string): boolean {
     const match = color.match(
         /rgb\(\s*(\d+),\s*(\d+),\s*(\d+)\s*\)/
@@ -165,6 +238,11 @@ async function clickEditOnRow(rowLocator: Locator): Promise<void> {
 }
 
 test.describe('Product Management - List Products', () => {
+
+    test.beforeEach(async ({ page }) => {
+        await loginToAdmin(page);
+        await goToProductGrid(page);
+    });
 
     // =================================================================
     // GROUP 1: ACCESS & VIEW
@@ -322,81 +400,9 @@ test.describe('Product Management - List Products', () => {
         });
     });
 
-    test.beforeEach(async ({ page }) => {
-        await loginToAdmin(page);
-        await goToProductGrid(page);
-    });
-
-    test('PROD_MGT_Action_01: Thay đổi Attribute Set cho nhiều sản phẩm qua Mass Action', async ({ page }) => {
-        // Khởi tạo selector cho bảng Product Grid
-        const productRows = page.locator('#productGrid_table tbody tr').filter({ hasNot: page.locator('.empty-text') });
-        const checkboxes = productRows.locator('.massaction-checkbox');
-
-        // Đảm bảo có ít nhất 3 sản phẩm để test mass action
-        test.skip((await checkboxes.count()) < 3, 'Grid không có đủ ít nhất 3 sản phẩm để test Mass Action');
-
-        // 1. Lưu lại ID của 3 sản phẩm đầu tiên vào mảng để check data sau khi update
-        const targetIds: string[] = [];
-        for (let i = 0; i < 3; i++) {
-            // Cột ID của Magento Grid thường nằm ở vị trí số 2 (sau cột checkbox)
-            const id = await productRows.nth(i).locator('td:nth-child(2)').innerText();
-            targetIds.push(id.trim());
-        }
-
-        // 2. Tick chọn checkbox của 3 dòng đầu tiên
-        for (let i = 0; i < 3; i++) {
-            await checkboxes.nth(i).check();
-        }
-
-        // 3. Chọn action "Change Attribute Set"
-        const massActionSelect = page.locator('#productGrid_massaction-select');
-        await massActionSelect.selectOption('change_attribute_set');
-
-        // 4. Dropdown phụ chọn Attribute Set xuất hiện, chọn 'Electronics' (value="12")
-        const targetAttributeValue = '12';
-        const targetAttributeName = 'Electronics';
-        const attributeSetSelect = page.locator('#productGrid_massaction-form-additional select[name="attribute_set"]');
-
-        await expect(attributeSetSelect).toBeVisible();
-        await attributeSetSelect.selectOption(targetAttributeValue);
-
-        // 5. Bấm Submit và đợi trang reload (mass action apply)
-        page.once('dialog', async dialog => {
-            // Xác nhận (Bấm OK) vào thông báo "Are you sure?"
-            await dialog.accept();
-        });
-
-        // Bấm Submit và đợi trang reload sau khi OK popup
-        await Promise.all([
-            page.waitForNavigation({ waitUntil: 'domcontentloaded' }),
-            page.getByRole('button', { name: 'Submit', exact: true }).click()
-        ]);
-
-        // 6. Verify thông báo thành công trên trang
-        const successMsg = page.locator('.success-msg');
-        await expect(successMsg).toBeVisible();
-        await expect(successMsg).toContainText(/3 product\(s\) were updated/i);
-
-        // ==============================================================
-        // 7. Verify kết quả cho TẤT CẢ 3 sản phẩm đã thao tác
-        // ==============================================================
-        for (const id of targetIds) {
-            // Dùng RegExp ^\s*id\s*$ để khớp chính xác ID, bỏ qua khoảng trắng
-            const targetRow = page.locator('#productGrid_table tbody tr').filter({
-                has: page.locator('td:nth-child(2)', { hasText: new RegExp(`^\\s*${id}\\s*$`) })
-            }).first();
-
-            // Cột Attribute Set của Product Grid mặc định thường nằm ở vị trí số 5 (ID=2, Name=3, Type=4, AttrSet=5, SKU=6).
-            // (Nếu bảng của bạn custom khác vị trí, hãy đổi số 5 thành số cột tương ứng)
-            const updatedAttributeCell = targetRow.locator('td:nth-child(5)');
-            await expect(updatedAttributeCell).toContainText(targetAttributeName);
-        }
-    });
-
-
 });
 
-test.describe('Product Management - Add Product Flow', () => {
+test.describe('Product Management - Create Product', () => {
 
     test.beforeEach(async ({ page }) => {
         await loginToAdmin(page);
@@ -525,9 +531,9 @@ test.describe('Product Management - Add Product Flow', () => {
         // General
         await page.getByRole('link', { name: 'General', exact: true }).click();
 
-        await getField(page, 'Name').fill('Sản phẩm giá 0');
-        await getField(page, 'Description').fill('Mô tả');
-        await getField(page, 'Short Description').fill('Mô tả ngắn');
+        await getField(page, 'Name').fill('Zero Price Product');
+        await getField(page, 'Description').fill('Product description');
+        await getField(page, 'Short Description').fill('Short product description');
         await getField(page, 'SKU').fill(uniqueSKU);
         await getField(page, 'Weight').fill('1');
 
@@ -555,14 +561,36 @@ test.describe('Product Management - Add Product Flow', () => {
         ).toBeVisible({ timeout: 15000 });
     });
 
+    //PROD_MGT_Create_05
+    test('PROD_MGT_Create_05: Thêm sản phẩm mới với dữ liệu hợp lệ', async ({ page }) => {
+        const uniqueSKU = `TS-${Date.now()}`;
+        const productName = `T-Shirt ${Date.now()}`;
+
+        await fillRequiredProductFields(page, {
+            name: productName,
+            sku: uniqueSKU,
+            price: '20',
+            quantity: '5',
+        });
+
+        await page.getByRole('button', { name: 'Save', exact: true }).click();
+        await page.waitForURL(/catalog_product\/index/, { timeout: 15000 });
+        await expect(page.getByText(/The product has been saved/i)).toBeVisible({ timeout: 15000 });
+
+        await filterField(page, 'sku').fill(uniqueSKU);
+        await reloadGrid(page, () => searchButton(page).click());
+        await expect(dataRows(page).filter({ hasText: uniqueSKU })).toHaveCount(1);
+        await expect(dataRows(page).filter({ hasText: productName })).toHaveCount(1);
+    });
+
     //PROD_MGT_Create_06
     test('PROD_MGT_Create_06: Thêm mới sản phẩm hợp lệ', async ({ page }) => {
         const uniqueSKU = `SM-${Date.now()}`;
 
         await page.getByRole('link', { name: 'General', exact: true }).click();
-        await page.getByLabel('Name' ).fill('Áo sơ mi');
-        await page.getByLabel(/^Description/).fill('Mô tả áo');
-        await page.getByLabel(/^Short Description/).fill('Áo sơ mi đẹp');
+        await page.getByLabel('Name' ).fill('Cotton Shirt');
+        await page.getByLabel(/^Description/).fill('A comfortable cotton shirt');
+        await page.getByLabel(/^Short Description/).fill('Comfortable cotton shirt');
         await page.getByLabel('SKU' ).fill(uniqueSKU);
         await page.getByLabel('Weight' ).fill('0.5');
         await page.getByLabel(/^Status/).selectOption({ label: 'Enabled' });
@@ -584,8 +612,8 @@ test.describe('Product Management - Add Product Flow', () => {
     //PROD_MGT_Create_07
     test('PROD_MGT_Create_07: Hủy bỏ thao tác thêm mới (Back)', async ({ page }) => {
         await page.getByRole('link', { name: 'General', exact: true }).click();
-        await page.getByLabel('Name' ).fill('Quần Jean Hủy');
-        await page.getByLabel('SKU' ).fill('QJ-01');
+        await page.getByLabel('Name' ).fill('Cancelled Jeans');
+        await page.getByLabel('SKU' ).fill('CANCELLED-JEANS-01');
 
         await page.getByRole('button', { name: 'Back', exact: false }).click();
 
@@ -593,50 +621,152 @@ test.describe('Product Management - Add Product Flow', () => {
         await expect(page.getByRole('heading', { level: 3 }).filter({ hasText: 'Manage Products' })).toBeVisible();
     });
 
+});
 
-    //PROD_MGT_Create_08
-    test('PROD_MGT_Create_08: Kiểm tra giao diện form nhập liệu', async ({ page }) => {
+test.describe('Product Management - Create Product Boundary Cases', () => {
 
-        await expect(page.getByRole('heading', { level: 3 }).filter({ hasText: /New Product/i })).toBeVisible();
-
-        await expect(page.getByRole('link', { name: 'General', exact: true })).toBeVisible();
-        await expect(page.getByRole('link', { name: 'Prices', exact: true })).toBeVisible();
-        await expect(page.getByRole('link', { name: 'Inventory', exact: true })).toBeVisible();
-
-        await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeVisible();
-        await expect(page.getByRole('button', { name: 'Back', exact: false })).toBeVisible();
+    test.beforeEach(async ({ page }) => {
+        await loginToAdmin(page);
+        await openNewProductForm(page);
     });
 
-    //PROD_MGT_Create_09
-    test('PROD_MGT_Create_09: Kiểm tra hiển thị text thông báo lỗi UI', async ({ page }) => {
-        const nameField = page.getByLabel('Name', { exact: false });
-
-        await nameField.fill('');
-
-        await expect(nameField).toHaveValue('');
-
-        await page.getByRole('button', {
-            name: 'Save',
-            exact: true
-        }).click();
-
-        const nameRow = page.locator('tr').filter({
-            has: nameField
+    test('PROD_MGT_Create_08: Tạo sản phẩm với SKU đã tồn tại', async ({ page }) => {
+        await fillRequiredProductFields(page, {
+            name: `Duplicate SKU ${Date.now()}`,
+            sku: DATA.sku,
+            price: '100',
         });
 
-        const nameRowError = nameRow.locator('.validation-advice');
+        await page.getByRole('button', { name: 'Save', exact: true }).click();
 
-        await expect(nameRowError).toBeVisible();
-        await expect(nameRowError).toHaveText('This is a required field.');
+        await page.getByRole('link', { name: 'General', exact: true }).click();
+        const skuField = getField(page, 'SKU');
+        const skuError = page.locator('tr')
+            .filter({ has: skuField })
+            .locator('.validation-advice:visible');
 
-
-        const color = await nameRowError.evaluate(
-            el => window.getComputedStyle(el).color
-        );
-
-        expect(isRedColor(color)).toBe(true);
+        await expect(skuError).toBeVisible({ timeout: 15000 });
+        await expect(skuError).toContainText(/unique|already exists/i);
+        await expect(page.locator('body')).not.toContainText(/Integrity constraint|SQLSTATE/i);
     });
 
+    test('PROD_MGT_Create_09: Chuẩn hóa SKU có khoảng trắng và Unicode', async ({ page }) => {
+        const suffix = Date.now();
+        const cases = [
+            { sku: `  SKU-SPACE-${suffix}  `, expectedSku: `SKU-SPACE-${suffix}` },
+            { sku: `SKU-CAFE-测试-${suffix}`, expectedSku: `SKU-CAFE-测试-${suffix}` },
+        ];
+
+        for (const [index, item] of cases.entries()) {
+            const productName = `SKU Boundary ${Date.now()} ${index}`;
+            await fillRequiredProductFields(page, {
+                name: productName,
+                sku: item.sku,
+                price: '100',
+            });
+            const outcome = await saveProductAndWaitForOutcome(page);
+
+            if (outcome === 'saved') {
+                await expect(page.getByText(/The product has been saved/i)).toBeVisible({ timeout: 15000 });
+                await filterField(page, 'name').fill(productName);
+                await reloadGrid(page, () => searchButton(page).click());
+
+                const row = dataRows(page).filter({ hasText: productName }).first();
+                await expect(row).toBeVisible();
+                const skuIndex = await columnIndex(page, 'sku');
+                const actualSku = await row.evaluate((element, index) =>
+                    (element.querySelectorAll('td')[index]?.textContent ?? '').trim(), skuIndex);
+                expect(actualSku).toBe(item.expectedSku);
+            } else {
+                await page.locator('#loading-mask').waitFor({ state: 'hidden' }).catch(() => {});
+                await page.getByRole('link', { name: 'General', exact: true }).click();
+                const skuField = getField(page, 'SKU');
+                const skuError = page.locator('tr')
+                    .filter({ has: skuField })
+                    .locator('.validation-advice:visible');
+                await expect(skuError).toBeVisible({ timeout: 10000 });
+            }
+
+            await expect(page.locator('body')).not.toContainText(/Integrity constraint|SQLSTATE/i);
+            if (index < cases.length - 1) await openNewProductForm(page);
+        }
+    });
+
+    test('PROD_MGT_Create_10: Quantity âm, thập phân và giá trị quá lớn', async ({ page }) => {
+        for (const [index, quantity] of ['-1', '1.5', '999999999999999'].entries()) {
+            await fillRequiredProductFields(page, {
+                name: `Quantity Boundary ${Date.now()} ${index}`,
+                sku: `QTY-${Date.now()}-${index}`,
+                price: '100',
+                quantity,
+            });
+            const outcome = await saveQuantityProductAndWait(page);
+
+            if (quantity === '999999999999999') {
+                expect(outcome, 'Quantity above the supported range must be rejected').toBe('validation');
+                await expect(
+                    page.locator('#messages .error-msg span')
+                        .filter({ hasText: /Quantity must be between/i })
+                ).toContainText(/Quantity must be between -99999999\.9999 and 99999999\.9999/i);
+            } else {
+                expect(outcome, `Quantity ${quantity} is within the range shown by the application`).toBe('saved');
+                await expect(page.getByText(/The product has been saved/i)).toBeVisible({ timeout: 15000 });
+            }
+
+            await expect(page.locator('body')).not.toContainText(/overflow|SQLSTATE/i);
+            if (index < 2) await openNewProductForm(page);
+        }
+    });
+    test('PROD_MGT_Create_11: Price thập phân và giá trị quá lớn', async ({ page }) => {
+        for (const [index, price] of ['0.001', '12.345', '999999999999999'].entries()) {
+            await fillRequiredProductFields(page, {
+                name: `Price Boundary ${Date.now()} ${index}`,
+                sku: `PRICE-${Date.now()}-${index}`,
+                price,
+            });
+            await page.getByRole('button', { name: 'Save', exact: true }).click();
+
+            const feedback = page.locator(
+                '.error-msg:visible, .messages .error-msg:visible, .validation-advice:visible, .success-msg:visible'
+            ).first();
+            await expect(feedback).toBeVisible({ timeout: 15000 });
+            await expect(page.locator('body')).not.toContainText(/overflow|SQLSTATE|e\+/i);
+
+            if (await page.locator('.success-msg').isVisible().catch(() => false)) {
+                await openNewProductForm(page);
+            }
+        }
+    });
+
+});
+
+test.describe('Product Management - List Products (Filter and Reset)', () => {
+
+    test.beforeEach(async ({ page }) => {
+        await loginToAdmin(page);
+    });
+
+    test('PROD_MGT_Filter_03: Kết hợp filter, sort, pagination và reset', async ({ page }) => {
+        await goToProductGrid(page);
+
+        await filterField(page, 'name').fill(DATA.partialName);
+        await reloadGrid(page, () => searchButton(page).click());
+
+        await sortLink(page, 'price').click();
+        await page.waitForLoadState('domcontentloaded');
+
+        const pageSize = grid(page).getByRole('combobox', { name: 'Items per page' });
+        if (await pageSize.isVisible()) {
+            await pageSize.selectOption({ label: '50' });
+            await page.waitForLoadState('domcontentloaded');
+        }
+
+        await grid(page).getByRole('button', { name: 'Reset Filter' }).click();
+        await page.waitForLoadState('domcontentloaded');
+
+        await expect(filterField(page, 'name')).toHaveValue('');
+        await expect(dataRows(page).first()).toBeVisible();
+    });
 });
 
 
@@ -647,19 +777,14 @@ test.describe('Product Management - Update Product', () => {
         await goToProductGrid(page);
     });
 
-
     // PROD_MGT_Update_01
-    test('PROD_MGT_Update_01: Kiểm tra cập nhật giá sản phẩm đầu tiên', async ({ page }) => {
+    test('PROD_MGT_Update_01: Kiểm tra cập nhật thông tin (Edit) sản phẩm', async ({ page }) => {
+        await filterField(page, 'sku').fill('S-GIFT-CARD');
+        await reloadGrid(page, () => searchButton(page).click());
 
-        const firstRow = dataRows(page).first();
-
-        await expect(
-            firstRow,
-            'Bảng sản phẩm không có dữ liệu'
-        ).toBeVisible();
-
-
-        await clickEditOnRow(firstRow);
+        const targetRow = dataRows(page).filter({ hasText: 'S-GIFT-CARD' });
+        await expect(targetRow, 'Không tìm thấy sản phẩm có SKU S-GIFT-CARD').toHaveCount(1);
+        await clickEditOnRow(targetRow);
 
         const pricesTab = page.locator('a.tab-item-link[title="Prices"]');
         await expect(pricesTab).toBeVisible();
@@ -668,27 +793,33 @@ test.describe('Product Management - Update Product', () => {
         const priceInput = page.locator('#price');
         await expect(priceInput).toBeVisible({ timeout: 5000 });
 
-        const newPrice = '199.99';
+        const newPrice = DATA.newPrice;
         await priceInput.fill(newPrice);
 
         await page.getByRole('button', { name: 'Save', exact: true }).click();
 
         await expect(page.locator('.success-msg')).toContainText(/The product has been saved/i, { timeout: 15000 });
+        await page.waitForURL(/catalog_product\/index/, { timeout: 15000 });
+        await filterField(page, 'sku').fill('S-GIFT-CARD');
+        await reloadGrid(page, () => searchButton(page).click());
+
+        const updatedRow = dataRows(page).filter({ hasText: 'S-GIFT-CARD' });
+        await expect(updatedRow).toHaveCount(1);
+        const priceColumn = await columnIndex(page, 'price');
+        const displayedPrice = await updatedRow.evaluate((row, index) =>
+            row.querySelectorAll('td')[index]?.textContent?.trim() ?? '', priceColumn);
+        expect(toNumber(displayedPrice)).toBe(Number(newPrice));
     });
 
 
     // PROD_MGT_Update_02
-    test('PROD_MGT_Update_02: Kiểm tra thay đổi trạng thái sản phẩm đầu tiên (Disable)', async ({ page }) => {
+    test('PROD_MGT_Update_02: Kiểm tra thay đổi trạng thái sản phẩm SKU S-GIFT-CARD (Disable)', async ({ page }) => {
+        await filterField(page, 'sku').fill('S-GIFT-CARD');
+        await reloadGrid(page, () => searchButton(page).click());
 
-        const firstRow = dataRows(page).first();
-
-        await expect(
-            firstRow,
-            'Bảng sản phẩm không có dữ liệu'
-        ).toBeVisible();
-
-
-        await clickEditOnRow(firstRow);
+        const targetRow = dataRows(page).filter({ hasText: 'S-GIFT-CARD' });
+        await expect(targetRow, 'Không tìm thấy sản phẩm có SKU S-GIFT-CARD').toHaveCount(1);
+        await clickEditOnRow(targetRow);
 
 
         await page.getByRole('link', {
@@ -718,6 +849,50 @@ test.describe('Product Management - Update Product', () => {
 
         await expect(successMsg).toBeVisible();
     });
+
+    test('PROD_MGT_Update_03: Thay đổi Attribute Set cho nhiều sản phẩm qua Mass Action', async ({ page }) => {
+        const productRows = page.locator('#productGrid_table tbody tr')
+            .filter({ hasNot: page.locator('.empty-text') });
+        const checkboxes = productRows.locator('.massaction-checkbox');
+
+        test.skip((await checkboxes.count()) < 3, 'Grid không có đủ ít nhất 3 sản phẩm để test Mass Action');
+
+        const targetIds: string[] = [];
+        for (let i = 0; i < 3; i++) {
+            const id = await productRows.nth(i).locator('td:nth-child(2)').innerText();
+            targetIds.push(id.trim());
+            await checkboxes.nth(i).check();
+        }
+
+        await page.locator('#productGrid_massaction-select').selectOption('change_attribute_set');
+
+        const targetAttributeName = 'Electronics';
+        const attributeSetSelect = page.locator(
+            '#productGrid_massaction-form-additional select[name="attribute_set"]'
+        );
+        await expect(attributeSetSelect).toBeVisible();
+        await attributeSetSelect.selectOption('12');
+
+        page.once('dialog', async dialog => {
+            await dialog.accept();
+        });
+
+        await Promise.all([
+            page.waitForNavigation({ waitUntil: 'domcontentloaded' }),
+            page.getByRole('button', { name: 'Submit', exact: true }).click(),
+        ]);
+
+        const successMsg = page.locator('.success-msg');
+        await expect(successMsg).toBeVisible();
+        await expect(successMsg).toContainText(/3 product\(s\) were updated/i);
+
+        for (const id of targetIds) {
+            const targetRow = page.locator('#productGrid_table tbody tr').filter({
+                has: page.locator('td:nth-child(2)', { hasText: new RegExp(`^\\s*${id}\\s*$`) }),
+            }).first();
+            await expect(targetRow.locator('td:nth-child(5)')).toContainText(targetAttributeName);
+        }
+    });
 });
 
 
@@ -730,17 +905,13 @@ test.describe('Product Management - Delete Product', () => {
 
 
     // PROD_MGT_Delete_01
-    test('PROD_MGT_Delete_01: Kiểm tra xóa sản phẩm đầu tiên', async ({ page }) => {
+    test('PROD_MGT_Delete_01: Kiểm tra xóa sản phẩm SKU S-GIFT-CARD', async ({ page }) => {
+        await filterField(page, 'sku').fill('S-GIFT-CARD');
+        await reloadGrid(page, () => searchButton(page).click());
 
-        const firstRow = dataRows(page).first();
-
-        await expect(
-            firstRow,
-            'Bảng sản phẩm không có dữ liệu'
-        ).toBeVisible();
-
-
-        await clickEditOnRow(firstRow);
+        const targetRow = dataRows(page).filter({ hasText: 'S-GIFT-CARD' });
+        await expect(targetRow, 'Không tìm thấy sản phẩm có SKU S-GIFT-CARD').toHaveCount(1);
+        await clickEditOnRow(targetRow);
 
         let dialogMessage = '';
 

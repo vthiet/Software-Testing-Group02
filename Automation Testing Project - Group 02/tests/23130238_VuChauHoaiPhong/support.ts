@@ -5,13 +5,14 @@ type CallbackResult = string | BlockedResult | null | undefined | void; const BA
 const NAME = ".product-name a, .product-item-name a, h2.product-name, .product-name"; const PRODUCT_TITLE = ".product-name:visible, h1:visible, .product-title:visible";
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); const norm = (s?: string | null) => (s || "").replace(/\s+/g, " ").trim().toLowerCase();
 const isSorted = (arr: number[], dir: string) => arr.every((v, i) => i === 0 || (dir === "asc" ? arr[i - 1] <= v : arr[i - 1] >= v)); async function waitForStorefrontReady(page: Page, response?: Response | null) {
-    const deadline = Date.now() + 6e4; while (true) {
+    const deadline = Date.now() + 9e4; while (true) {
         const body = (await page.locator("body").innerText().catch(() => "")).toLowerCase();
-        const resetting = /demo is resetting|fresh sample data is being installed|service unavailable|temporarily unavailable/.test(body) || /initial connection between cloudflare.*timed out/.test(body) || [502, 503, 504, 520, 521, 522, 523, 524].includes(response?.status() ?? 0);
+        const rateLimited = response?.status() === 429 || /too many requests|rate limit/.test(body);
+        const resetting = rateLimited || /demo is resetting|fresh sample data is being installed|service unavailable|temporarily unavailable/.test(body) || /initial connection between cloudflare.*timed out/.test(body) || [502, 503, 504, 520, 521, 522, 523, 524].includes(response?.status() ?? 0);
         if (!resetting) return response; if (Date.now() >= deadline) {
-            throw new Error(`Storefront did not recover from reset/unavailable state: ${page.url()}`);
+            throw new Error(`Storefront did not recover from ${rateLimited ? "rate-limit (429)" : "reset/unavailable"} state: ${page.url()}`);
         }
-        await page.waitForTimeout(5e3); response = await page.reload({
+        await page.waitForTimeout(rateLimited ? 1e4 : 5e3); response = await page.reload({
             waitUntil: "domcontentloaded"
         });
     }
@@ -495,7 +496,8 @@ async function asm7xSubmitProfile(page: Page, field: Locator, waitForNavigation:
     await expect(save, "Không tìm thấy nút Save của form hồ sơ.").toBeVisible(); if (waitForNavigation) {
         await Promise.all([page.waitForNavigation({
             waitUntil: "domcontentloaded"
-        }), save.click()]);
+        }).catch(() => { }), save.click()]);
+        await waitForStorefrontReady(page).catch(() => { });
     } else {
         await save.click();
     }
@@ -595,7 +597,7 @@ async function asm7xDeleteAddress(page: Page, token: string) {
     }).or(card.getByRole("button", {
         name: /delete|remove/i
     })).first(); if (!await remove.count()) return false; const linkHtml = await remove.evaluate(el => el.outerHTML); page.once("dialog", dialog => dialog.accept());
-    await remove.click(); await page.waitForLoadState("domcontentloaded").catch(() => { }); await expect.poll(async () => await asm7xAddressCard(page, token) === null, {
+    await Promise.all([page.waitForNavigation({ waitUntil: "domcontentloaded", timeout: 20000 }).catch(() => { }), remove.click()]); await waitForStorefrontReady(page).catch(() => { }); await expect.poll(async () => await asm7xAddressCard(page, token) === null, {
         timeout: 2e4,
         message: `Address Book must remove the deleted test address. Delete link: ${linkHtml}`
     }).toBeTruthy(); return await asm7xAddressCard(page, token) === null;
@@ -664,32 +666,50 @@ test.afterEach(async ({ page: page }, testInfo) => {
             reason: "Không tìm thấy nút submit trong form Sign In."
         };
     }
-    const outcome = await Promise.all([page.waitForFunction(() => {
-        const body = document.body?.innerText || ""; if (/invalid login or password|incorrect (email|password)|could not sign in/i.test(body)) {
-            return "rejected";
-        }
-        const password = document.querySelector('#pass, input[name="login[password]"], input[type="password"]');
-        const passwordVisible = password instanceof HTMLElement && password.getClientRects().length > 0;
-        if (!passwordVisible && !/customer\/account\/login/i.test(location.pathname) && /my dashboard|account dashboard|hello,/i.test(body)) {
-            return "authenticated";
-        }
-        return null;
-    }, null, {
-        timeout: 3e4
-    }).then(handle => handle.jsonValue()).catch(() => null), submit.click()]).then(([state]) => state); if (outcome === "rejected") {
-        const body = await page.locator("body").innerText().catch(() => ""); return {
+    await submit.scrollIntoViewIfNeeded().catch(() => { });
+    await Promise.all([
+        page.waitForNavigation({ waitUntil: "domcontentloaded", timeout: 20000 }).catch(() => null),
+        submit.click()
+    ]);
+    await waitForStorefrontReady(page).catch(() => { });
+
+    let body = await page.locator("body").innerText().catch(() => "");
+    if (/invalid login or password|incorrect (email|password)|could not sign in/i.test(body)) {
+        return {
             ok: false,
             reason: body.match(/invalid login or password|incorrect (?:email|password)|could not sign in/i)?.[0] || "Website rejected the QA credentials."
         };
     }
-    if (outcome === "authenticated") {
+    let formStillVisible = Boolean(await asm7xField(page, "password"));
+    if (!formStillVisible && !/customer\/account\/login/i.test(page.url()) && /my dashboard|account dashboard|account information|hello,/i.test(body)) {
         return {
             ok: true,
             reason: "Đăng nhập và dashboard đã được xác nhận."
         };
     }
-    const body = await page.locator("body").innerText().catch(() => "");
-    const formStillVisible = Boolean(await asm7xField(page, "password"));
+    if (formStillVisible && /customer\/account\/login/i.test(page.url())) {
+        await emailField.fill(email);
+        await passwordField.fill(password);
+        await Promise.all([
+            page.waitForNavigation({ waitUntil: "domcontentloaded", timeout: 20000 }).catch(() => null),
+            passwordField.press("Enter")
+        ]);
+        await waitForStorefrontReady(page).catch(() => { });
+        body = await page.locator("body").innerText().catch(() => "");
+        if (/invalid login or password|incorrect (email|password)|could not sign in/i.test(body)) {
+            return {
+                ok: false,
+                reason: body.match(/invalid login or password|incorrect (?:email|password)|could not sign in/i)?.[0] || "Website rejected the QA credentials."
+            };
+        }
+        formStillVisible = Boolean(await asm7xField(page, "password"));
+        if (!formStillVisible && !/customer\/account\/login/i.test(page.url()) && /my dashboard|account dashboard|account information|hello,/i.test(body)) {
+            return {
+                ok: true,
+                reason: "Đăng nhập và dashboard đã được xác nhận."
+            };
+        }
+    }
     return {
         ok: false,
         reason: `Không xác minh được đăng nhập${formStillVisible ? "; form vẫn hiển thị" : ""}. UI=${body.slice(0, 300)}`

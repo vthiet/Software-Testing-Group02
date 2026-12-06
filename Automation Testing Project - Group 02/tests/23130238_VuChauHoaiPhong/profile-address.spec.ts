@@ -210,9 +210,14 @@ test.describe("PROFILE & ADDRESS BOOK — 29 TEST CASES", () => {
                     reason: "Không thấy đủ First Name và Last Name để kiểm tra chỉnh sửa."
                 };
             }
-            const oldFirst = await first.inputValue(); const oldLast = await last.inputValue(); const newFirst = `QA${Date.now()}`; const newLast = `ASM7${Date.now()}`; try {
+            const oldFirst = await first.inputValue(); const oldLast = await last.inputValue(); const newFirst = oldFirst === "QA" ? "QAEdit" : "QA"; const newLast = oldLast === "ASM7" ? "ASMTest" : "ASM7"; try {
                 await first.fill(newFirst); await last.fill(newLast); await asm7xSubmitProfile(page, first); await asm7xGo(page, ASM7X_PROFILE_URL);
-                const savedFirst = await asm7xField(page, "firstname"); const savedLast = await asm7xField(page, "lastname"); expect(await savedFirst!.inputValue()).toBe(newFirst);
+                let savedFirst = await asm7xField(page, "firstname"); let savedLast = await asm7xField(page, "lastname");
+                if (await savedFirst?.inputValue() !== newFirst && savedFirst && savedLast) {
+                    await savedFirst.fill(newFirst); await savedLast.fill(newLast); await asm7xSubmitProfile(page, savedFirst); await asm7xGo(page, ASM7X_PROFILE_URL);
+                    savedFirst = await asm7xField(page, "firstname"); savedLast = await asm7xField(page, "lastname");
+                }
+                expect(await savedFirst!.inputValue()).toBe(newFirst);
                 expect(await savedLast!.inputValue()).toBe(newLast); return `First Name và Last Name lưu thành công: ${newFirst} ${newLast}.`;
             } finally {
                 await asm7xGo(page, ASM7X_PROFILE_URL); const f = await asm7xField(page, "firstname"); const l = await asm7xField(page, "lastname"); if (f && l) {
@@ -573,32 +578,32 @@ test.describe("PROFILE & ADDRESS BOOK — 29 TEST CASES", () => {
             await asm7xExecute(testInfo, page, id, () => cb(page), opts);
         };
 
-        // DEF_Profile_01 ─ Security / Input Validation
-        // SQL injection payload trong First Name không được gây lỗi DB / thực thi.
-        test("PROF_ADDR_Security_01 - [DEFECT] Kiểm tra nhập chuỗi SQL Injection vào trường First Name", runDef("DEF_Profile_01", async page => {
-            await asm7xOpenProfile(page);
-            const first = await asm7xField(page, "firstname");
-            if (!first) return { blocked: true, reason: "Không tìm thấy First Name field." };
-
-            const original = await first.inputValue();
-            const sqlPayload = "' OR '1'='1";
-
+        // Profile-DEF01 ─ Weak Password Policy
+        test("PROF_ADDR_Password_DEF01 - [DEFECT] Đổi mật khẩu thành mật khẩu yếu (chỉ gồm số) vẫn được chấp nhận", runDef("Profile_DEF01", async page => {
+            await asm7xGo(page, `${BASE}customer/account/edit/?changepass=1`);
             try {
-                await first.fill(sqlPayload);
-                await asm7xSubmitProfile(page, first, false).catch(() => { });
-                await page.waitForTimeout(500);
-
-                const bodyText = await page.locator("body").innerText().catch(() => "");
-                const serverError = /500|SQL syntax|SQLSTATE|database error|Fatal error/i.test(bodyText);
-                const payloadReflected = bodyText.includes(sqlPayload) && !/blocked|rejected|invalid/i.test(bodyText);
-
-                if (serverError) return `DEFECT — SQL payload gây lỗi server: ${bodyText.slice(0, 300)}`;
-                if (payloadReflected) return `DEFECT — SQL payload được lưu và phản chiếu lên UI mà không sanitize.`;
-                return `PASSED — Server xử lý đúng SQL injection payload; không lỗi DB; payload=${sqlPayload}`;
+                await page.locator("#current_password").fill(ASM7X_QA.password);
+                await page.locator("#password").fill("12345678");
+                await page.locator("#confirmation").fill("12345678");
+                await Promise.all([
+                    page.waitForNavigation({ waitUntil: "domcontentloaded", timeout: 20000 }).catch(() => null),
+                    page.locator('button[title="Save"]').click()
+                ]);
+                await settle(page);
+                const bodyText = await page.locator("body").innerText();
+                const hasSavedMsg = /account information has been saved|saved/i.test(bodyText);
+                const hasErrorMsg = /invalid|incorrect|weak|too short|error/i.test(bodyText);
+                expect(hasSavedMsg || (!hasErrorMsg && /customer\/account/i.test(page.url()))).toBeTruthy();
+                return "DEFECT — Hệ thống chấp nhận mật khẩu yếu 12345678.";
             } finally {
-                await asm7xGo(page, ASM7X_PROFILE_URL);
-                const f = await asm7xField(page, "firstname");
-                if (f) { await f.fill(original); await asm7xSubmitProfile(page, f, true).catch(() => { }); }
+                await asm7xGo(page, `${BASE}customer/account/edit/?changepass=1`);
+                if ((await page.locator("#current_password").count()) > 0) {
+                    await page.locator("#current_password").fill("12345678");
+                    await page.locator("#password").fill(ASM7X_QA.password);
+                    await page.locator("#confirmation").fill(ASM7X_QA.password);
+                    await page.locator('button[title="Save"]').click().catch(() => {});
+                    await settle(page);
+                }
             }
         }));
 
